@@ -461,6 +461,7 @@ export default function App() {
                 setActiveVersionId(vid);
                 setTab('try');
               }}
+              onNotify={notify}
             />
           )}
         </main>

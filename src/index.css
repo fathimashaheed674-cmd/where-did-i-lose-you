@@ -168,3 +168,22 @@
 ::-webkit-scrollbar-thumb:hover {
   background: rgba(127, 123, 150, 0.55);
 }
+
+/* Clean print / Save as PDF report formatting */
+@media print {
+  .app-canvas {
+    background: #ffffff !important;
+  }
+  header,
+  nav,
+  button,
+  .no-print {
+    display: none !important;
+  }
+  .glass-card,
+  .glass-card-soft {
+    box-shadow: none !important;
+    border: 1px solid #d4d0c7 !important;
+    background: #ffffff !important;
+  }
+}

@@ -1,5 +1,12 @@
 import { useEffect, useState } from 'react';
-import { ArrowRight, Play, TrendingDown, Wrench } from 'lucide-react';
+import {
+  ArrowRight,
+  Check,
+  MessageSquareText,
+  Play,
+  TrendingDown,
+  Wrench,
+} from 'lucide-react';
 import type { Guide } from '../types';
 import {
   alignVersionDiffs,
@@ -7,23 +14,27 @@ import {
   formatDuration,
   formatPct,
 } from '../lib/analytics';
+import { checkGuideSteps, formatGuideAsMessage } from '../lib/stepCheck';
 
 interface BeforeAfterViewProps {
   guide: Guide;
   onFixIntoV2: (versionId: string, stepId?: string) => void;
   onTryVersion: (versionId: string) => void;
+  onNotify: (msg: string) => void;
 }
 
 export function BeforeAfterView({
   guide,
   onFixIntoV2,
   onTryVersion,
+  onNotify,
 }: BeforeAfterViewProps) {
   const [baseId, setBaseId] = useState(guide.versions[0]?.id ?? '');
   const [targetId, setTargetId] = useState(
     guide.versions[guide.versions.length - 1]?.id ?? '',
   );
   const [showUnchanged, setShowUnchanged] = useState(false);
+  const [copiedImproved, setCopiedImproved] = useState(false);
 
   useEffect(() => {
     setBaseId(guide.versions[0]?.id ?? '');
@@ -72,6 +83,21 @@ export function BeforeAfterView({
   const hasBothRuns = baseSummary.runCount > 0 && targetSummary.runCount > 0;
   const oldLost = Math.round(baseSummary.stepLostRate * 100);
   const newLost = Math.round(targetSummary.stepLostRate * 100);
+  const baseClarity = checkGuideSteps(baseVer.steps).score;
+  const targetClarity = checkGuideSteps(targetVer.steps).score;
+
+  const handleCopyImproved = async () => {
+    try {
+      await navigator.clipboard.writeText(
+        formatGuideAsMessage(guide.title, targetVer.steps),
+      );
+      setCopiedImproved(true);
+      onNotify(`Copied ${targetVer.label} as a clean message!`);
+      setTimeout(() => setCopiedImproved(false), 2200);
+    } catch {
+      onNotify('Could not copy automatically.');
+    }
+  };
 
   return (
     <div className="mx-auto max-w-3xl space-y-6 animate-fade-in-up">
@@ -124,27 +150,52 @@ export function BeforeAfterView({
                 : 'Here’s how the two versions compare.'}
           </h2>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-1">
             <div className="rounded-2xl bg-white/18 backdrop-blur-sm border border-white/25 p-4">
               <div className="text-xs font-medium text-white/80">Confusion rate</div>
-              <div className="mt-1 text-xl font-bold tabular-nums">
+              <div className="mt-1 text-lg sm:text-xl font-bold tabular-nums">
                 {oldLost}% → {newLost}%
               </div>
             </div>
             <div className="rounded-2xl bg-white/18 backdrop-blur-sm border border-white/25 p-4">
               <div className="text-xs font-medium text-white/80">Average time</div>
-              <div className="mt-1 text-xl font-bold tabular-nums">
+              <div className="mt-1 text-lg sm:text-xl font-bold tabular-nums">
                 {formatDuration(baseSummary.avgTotalMs)} →{' '}
                 {formatDuration(targetSummary.avgTotalMs)}
               </div>
             </div>
             <div className="rounded-2xl bg-white/18 backdrop-blur-sm border border-white/25 p-4">
               <div className="text-xs font-medium text-white/80">Finished</div>
-              <div className="mt-1 text-xl font-bold tabular-nums">
+              <div className="mt-1 text-lg sm:text-xl font-bold tabular-nums">
                 {formatPct(baseSummary.completionRate)} →{' '}
                 {formatPct(targetSummary.completionRate)}
               </div>
             </div>
+            <div className="rounded-2xl bg-white/18 backdrop-blur-sm border border-white/25 p-4">
+              <div className="text-xs font-medium text-white/80">Clarity check</div>
+              <div className="mt-1 text-lg sm:text-xl font-bold tabular-nums">
+                {baseClarity} → {targetClarity}
+              </div>
+            </div>
+          </div>
+
+          <div className="pt-1">
+            <button
+              onClick={handleCopyImproved}
+              className="inline-flex items-center gap-2 rounded-full bg-white px-5 py-2.5 text-xs font-bold text-[#1b1830] shadow-md transition hover:scale-[1.03]"
+            >
+              {copiedImproved ? (
+                <>
+                  <Check className="h-3.5 w-3.5 text-clear" />
+                  Copied {targetVer.label} message!
+                </>
+              ) : (
+                <>
+                  <MessageSquareText className="h-3.5 w-3.5 text-accent" />
+                  Copy improved {targetVer.label} message
+                </>
+              )}
+            </button>
           </div>
         </div>
       ) : !hasBothRuns ? (

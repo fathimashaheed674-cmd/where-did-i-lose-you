@@ -1,20 +1,26 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   ArrowDown,
   ArrowUp,
   Check,
+  CheckCircle2,
   Copy,
   ExternalLink,
+  Lightbulb,
   Link2,
+  MessageSquareText,
   Play,
   Plus,
   QrCode,
+  Scissors,
+  Send,
   Sparkles,
   Trash2,
 } from 'lucide-react';
 import { QRCodeSVG } from 'qrcode.react';
 import type { Guide, GuideStep, GuideVersion } from '../types';
 import { encodeSharedGuideUrl, parseRawInstructions } from '../lib/codec';
+import { checkGuideSteps, formatGuideAsMessage } from '../lib/stepCheck';
 
 interface StepsViewProps {
   guide: Guide;
@@ -50,8 +56,11 @@ export function StepsView({
   const [showPaste, setShowPaste] = useState(false);
   const [pasteText, setPasteText] = useState('');
   const [copied, setCopied] = useState(false);
+  const [copiedMsg, setCopiedMsg] = useState(false);
   const [showQr, setShowQr] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
+
+  const checkSummary = useMemo(() => checkGuideSteps(steps), [steps]);
 
   useEffect(() => {
     setTitle(guide.title);
@@ -131,6 +140,40 @@ export function StepsView({
     }
   };
 
+  const handleCopyMessage = async () => {
+    const msg = formatGuideAsMessage(title.trim() || guide.title, cleanSteps());
+    try {
+      await navigator.clipboard.writeText(msg);
+      setCopiedMsg(true);
+      onNotify('Copied clean numbered message — ready to paste into WhatsApp, Slack, or email.');
+      setTimeout(() => setCopiedMsg(false), 2200);
+    } catch {
+      onNotify('Could not copy automatically.');
+    }
+  };
+
+  const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(
+    formatGuideAsMessage(title.trim() || guide.title, cleanSteps()),
+  )}`;
+
+  const handleSplitSingleStep = (stepId: string, pair: [string, string]) => {
+    setSteps((prev) => {
+      const idx = prev.findIndex((s) => s.id === stepId);
+      if (idx === -1) return prev;
+      const original = prev[idx];
+      const next = [...prev];
+      next.splice(
+        idx,
+        1,
+        { ...original, text: pair[0] },
+        { id: `s${Date.now().toString(36).slice(-5)}b`, text: pair[1] },
+      );
+      return next;
+    });
+    setDirty(true);
+    onNotify('Split into 2 clearer steps!');
+  };
+
   const handleSplitPaste = () => {
     const parsed = parseRawInstructions(pasteText);
     if (parsed.length === 0) {
@@ -160,9 +203,31 @@ export function StepsView({
       {/* Title Card */}
       <div className="glass-card rounded-3xl p-5 space-y-2">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-accent-bg border border-accent-border px-2.5 py-0.5 text-xs font-semibold text-accent">
-            Version {activeVersion.label}
-          </span>
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-accent-bg border border-accent-border px-2.5 py-0.5 text-xs font-semibold text-accent">
+              Version {activeVersion.label}
+            </span>
+            <span
+              className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-semibold tabular-nums ${
+                checkSummary.flaggedCount === 0
+                  ? 'bg-clear-bg border-clear-border text-clear'
+                  : 'bg-stall-bg border-stall-border text-stall'
+              }`}
+              title="Automatic pre-send check (no AI)"
+            >
+              {checkSummary.flaggedCount === 0 ? (
+                <>
+                  <CheckCircle2 className="h-3.5 w-3.5" />
+                  Clear ({checkSummary.score}/100)
+                </>
+              ) : (
+                <>
+                  <Lightbulb className="h-3.5 w-3.5" />
+                  {checkSummary.flaggedCount} quick {checkSummary.flaggedCount === 1 ? 'tip' : 'tips'} · {checkSummary.score}/100
+                </>
+              )}
+            </span>
+          </div>
           <button
             onClick={() => setShowPaste((v) => !v)}
             className="inline-flex items-center gap-1.5 text-xs font-semibold text-accent hover:text-accent-2 transition"
@@ -311,6 +376,46 @@ export function StepsView({
                   Rewrite this step so it’s clearer, then click Save below.
                 </p>
               )}
+
+              {/* Quiet Smart Pre-Send Check tips (zero AI) */}
+              {checkSummary.byStepId[step.id]?.warnings.length > 0 && (
+                <div className="mt-3 ml-11 space-y-2">
+                  {checkSummary.byStepId[step.id].warnings.map((w, wi) => (
+                    <div
+                      key={wi}
+                      className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-stall-border/80 bg-stall-bg/75 px-3 py-2 text-xs text-amber-900"
+                    >
+                      <span className="inline-flex items-start gap-1.5 flex-1 min-w-0">
+                        <Lightbulb className="mt-0.5 h-3.5 w-3.5 shrink-0 text-stall" />
+                        <span>{w.message}</span>
+                      </span>
+                      {w.splitSuggestion && (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            handleSplitSingleStep(step.id, w.splitSuggestion!)
+                          }
+                          className="inline-flex shrink-0 items-center gap-1 rounded-full bg-white border border-stall-border px-2.5 py-1 text-[11px] font-semibold text-stall hover:bg-amber-50 transition"
+                        >
+                          <Scissors className="h-3 w-3" />
+                          Split into 2
+                        </button>
+                      )}
+                      {w.kind === 'jargon' && !tipOpen && (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setOpenTips((prev) => ({ ...prev, [step.id]: true }))
+                          }
+                          className="inline-flex shrink-0 items-center gap-1 rounded-full bg-white border border-stall-border px-2.5 py-1 text-[11px] font-semibold text-stall hover:bg-amber-50 transition"
+                        >
+                          Add tip
+                        </button>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
           );
         })}
@@ -433,6 +538,36 @@ export function StepsView({
             )}
           </div>
         )}
+
+        {/* Quick ready-to-send text & WhatsApp options */}
+        <div className="flex flex-wrap items-center gap-2 border-t border-line/70 pt-3.5">
+          <button
+            type="button"
+            onClick={handleCopyMessage}
+            className="inline-flex items-center gap-1.5 rounded-full border border-line bg-white px-3.5 py-1.5 text-xs font-semibold text-ink hover:bg-paper transition"
+          >
+            {copiedMsg ? (
+              <>
+                <Check className="h-3.5 w-3.5 text-clear" />
+                Copied message
+              </>
+            ) : (
+              <>
+                <MessageSquareText className="h-3.5 w-3.5 text-accent" />
+                Copy as message
+              </>
+            )}
+          </button>
+          <a
+            href={whatsappUrl}
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex items-center gap-1.5 rounded-full border border-clear-border bg-clear-bg px-3.5 py-1.5 text-xs font-semibold text-clear hover:bg-emerald-100 transition"
+          >
+            <Send className="h-3.5 w-3.5" />
+            Send on WhatsApp
+          </a>
+        </div>
       </div>
 
       {/* Quiet delete guide action */}

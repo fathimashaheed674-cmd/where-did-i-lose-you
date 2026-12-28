@@ -8,8 +8,30 @@ interface NewGuideModalProps {
   onCreate: (guide: Guide) => void;
 }
 
+const TEMPLATES = [
+  {
+    label: 'Directions home',
+    category: 'Directions',
+    title: 'How to reach my place',
+    raw: `1. Come to the main gate and tell the guard my flat number.\n2. Walk around the tall building, then turn left near the other door.\n3. Wait a few seconds for the buzzer and just push open the door.`,
+  },
+  {
+    label: 'App / tech setup',
+    category: 'Tech Setup',
+    title: 'Set up the team VPN',
+    raw: `1. Download the VPN config file from the portal.\n2. Open settings and import it, then check the DNS and cache.\n3. Enter your work email and just click connect.`,
+  },
+  {
+    label: 'Form checklist',
+    category: 'Onboarding',
+    title: 'Register for the club event',
+    raw: `1. Open the signup URL and sign in with your student account.\n2. Fill out the form, attach your ID, and then wait for approval.\n3. Check your email soon for the confirmation.`,
+  },
+];
+
 export function NewGuideModal({ onClose, onCreate }: NewGuideModalProps) {
   const [title, setTitle] = useState('');
+  const [category, setCategory] = useState('Guide');
   const [rawText, setRawText] = useState('');
   const [error, setError] = useState('');
 
@@ -35,7 +57,7 @@ export function NewGuideModal({ onClose, onCreate }: NewGuideModalProps) {
       id,
       title: cleanTitle,
       description: '',
-      category: 'Guide',
+      category,
       createdAt: now,
       versions: [
         {
@@ -68,6 +90,30 @@ export function NewGuideModal({ onClose, onCreate }: NewGuideModalProps) {
         </div>
 
         <form onSubmit={handleSubmit} className="px-6 py-5 space-y-4">
+          {/* One-tap starter templates */}
+          <div className="space-y-1.5">
+            <span className="block text-xs font-semibold text-muted">
+              Start from a quick example
+            </span>
+            <div className="flex flex-wrap gap-1.5">
+              {TEMPLATES.map((t) => (
+                <button
+                  key={t.label}
+                  type="button"
+                  onClick={() => {
+                    setTitle(t.title);
+                    setCategory(t.category);
+                    setRawText(t.raw);
+                    setError('');
+                  }}
+                  className="rounded-full border border-accent-border bg-accent-bg/70 px-3 py-1 text-xs font-semibold text-accent hover:bg-accent hover:text-white transition"
+                >
+                  {t.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
           <div>
             <label className="block text-sm font-semibold text-ink mb-1.5">
               What are these instructions for?

@@ -5,11 +5,18 @@ import {
   ChevronDown,
   Clock,
   Play,
+  Printer,
   Trash2,
   Upload,
   Wrench,
 } from 'lucide-react';
-import type { Guide, GuideVersion, TestRun } from '../types';
+import {
+  CONFUSION_REASONS,
+  type ConfusionReason,
+  type Guide,
+  type GuideVersion,
+  type TestRun,
+} from '../types';
 import {
   computeVersionSummary,
   formatDuration,
@@ -46,6 +53,17 @@ export function ResultsView({
   const summary = computeVersionSummary(activeVersion, guide.runs);
   const worst = summary.worstStep;
   const sampleRunsCount = guide.runs.filter((r) => r.source === 'sample').length;
+
+  // Tally overall confusion reasons across all steps
+  const reasonTotals: Partial<Record<ConfusionReason, number>> = {};
+  for (const m of summary.stepMetrics) {
+    for (const [k, v] of Object.entries(m.reasons) as [ConfusionReason, number][]) {
+      reasonTotals[k] = (reasonTotals[k] ?? 0) + v;
+    }
+  }
+  const topReasons = (Object.entries(reasonTotals) as [ConfusionReason, number][]).sort(
+    (a, b) => b[1] - a[1],
+  );
 
   const handleImport = () => {
     const decoded = decodeSharedResult(importText);
@@ -213,6 +231,26 @@ export function ResultsView({
         </div>
       </div>
 
+      {/* Top confusion reasons mini-strip */}
+      {topReasons.length > 0 && (
+        <div className="glass-card-soft rounded-2xl px-5 py-3.5 flex flex-wrap items-center gap-2">
+          <span className="text-xs font-bold text-muted mr-1">
+            Why people got stuck:
+          </span>
+          {topReasons.map(([key, count]) => (
+            <span
+              key={key}
+              className="inline-flex items-center gap-1.5 rounded-full bg-white border border-line px-3 py-1 text-xs font-semibold text-ink shadow-2xs"
+            >
+              <span>{CONFUSION_REASONS[key].label}</span>
+              <span className="rounded-full bg-lost-bg px-1.5 py-0.2 text-[11px] font-bold text-lost tabular-nums">
+                {count}
+              </span>
+            </span>
+          ))}
+        </div>
+      )}
+
       {/* Step-by-Step Breakdown */}
       <div className="space-y-3">
         <h3 className="text-sm font-bold text-muted px-1">
@@ -373,14 +411,23 @@ export function ResultsView({
                 <div className="text-xs font-semibold text-muted">
                   People who tried {activeVersion.label}
                 </div>
-                {sampleRunsCount > 0 && (
+                <div className="flex items-center gap-3">
                   <button
-                    onClick={onClearSampleRuns}
-                    className="text-xs font-semibold text-lost hover:underline underline-offset-4"
+                    onClick={() => window.print()}
+                    className="inline-flex items-center gap-1 text-xs font-semibold text-accent hover:underline underline-offset-4"
                   >
-                    Clear {sampleRunsCount} example {sampleRunsCount === 1 ? 'run' : 'runs'}
+                    <Printer className="h-3.5 w-3.5" />
+                    Print / PDF
                   </button>
-                )}
+                  {sampleRunsCount > 0 && (
+                    <button
+                      onClick={onClearSampleRuns}
+                      className="text-xs font-semibold text-lost hover:underline underline-offset-4"
+                    >
+                      Clear {sampleRunsCount} example {sampleRunsCount === 1 ? 'run' : 'runs'}
+                    </button>
+                  )}
+                </div>
               </div>
               <div className="divide-y divide-line/80">
                 {summary.runs.map((run) => (
