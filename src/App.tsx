@@ -289,7 +289,7 @@ export default function App() {
   // Standalone friend view when opening a shared link
   if (sharedGuide) {
     return (
-      <div className="min-h-screen bg-paper">
+      <div className="min-h-screen app-canvas">
         <TryView
           standalone
           guideId={sharedGuide.gid}
@@ -304,8 +304,8 @@ export default function App() {
           onNotify={notify}
         />
         {toast && (
-          <div className="fixed bottom-6 left-1/2 z-50 -translate-x-1/2 inline-flex items-center gap-2 rounded-full bg-ink px-4 py-2.5 text-xs font-medium text-paper shadow-lg animate-fade-in-up">
-            <Check className="h-3.5 w-3.5 text-clear-border" />
+          <div className="fixed bottom-6 left-1/2 z-50 -translate-x-1/2 inline-flex items-center gap-2 rounded-full bg-[#1b1830] px-4 py-2.5 text-xs font-medium text-white shadow-xl animate-fade-in-up">
+            <Check className="h-3.5 w-3.5 text-emerald-400" />
             {toast}
           </div>
         )}
@@ -321,29 +321,34 @@ export default function App() {
   ];
 
   return (
-    <div className="min-h-screen bg-paper text-ink">
-      {/* Calm, single-line header */}
-      <header className="sticky top-0 z-30 border-b border-line bg-paper/95 backdrop-blur-sm">
+    <div className="min-h-screen text-ink">
+      {/* Frosted, modern single-line header */}
+      <header className="sticky top-0 z-30 border-b border-white/70 bg-white/65 backdrop-blur-xl">
         <div className="mx-auto flex max-w-4xl items-center justify-between gap-3 px-5 py-3.5">
           <div className="flex items-center gap-3 min-w-0">
             {activeGuide ? (
               <button
                 onClick={() => setOpenGuideId(null)}
-                className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1.5 text-sm font-medium text-muted transition hover:bg-surface hover:text-ink"
+                className="inline-flex items-center gap-1.5 rounded-full bg-white/80 border border-line px-3.5 py-1.5 text-sm font-medium text-muted shadow-2xs transition hover:bg-white hover:text-ink"
               >
                 <ArrowLeft className="h-4 w-4" />
                 <span className="hidden sm:inline">All guides</span>
               </button>
             ) : (
-              <span className="font-serif text-xl tracking-tight text-ink">
-                Where Did I Lose You?
-              </span>
+              <div className="flex items-center gap-2.5">
+                <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-[#4f46e5] via-[#7c3aed] to-[#e11d48] text-xs font-extrabold text-white shadow-[0_6px_16px_-6px_rgba(79,70,229,0.7)]">
+                  ?!
+                </span>
+                <span className="font-serif text-xl tracking-tight text-ink">
+                  Where Did I Lose You?
+                </span>
+              </div>
             )}
           </div>
 
           <button
             onClick={() => setShowNewModal(true)}
-            className="inline-flex items-center gap-1.5 rounded-full bg-ink px-4 py-2 text-xs font-semibold text-paper transition hover:bg-ink/90"
+            className="btn-primary inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold"
           >
             <Plus className="h-3.5 w-3.5" />
             New guide
@@ -362,16 +367,16 @@ export default function App() {
         />
       ) : (
         <main className="mx-auto max-w-4xl px-5 py-8 pb-20 space-y-8">
-          {/* Guide Title + Simple 4-Step Tabs */}
-          <div className="space-y-4">
-            <h1 className="font-serif text-3xl sm:text-4xl tracking-tight text-ink text-center">
+          {/* Guide Title + Sleek Floating 4-Step Stepper */}
+          <div className="space-y-5">
+            <h1 className="font-serif text-3xl sm:text-5xl tracking-tight text-ink text-center leading-tight">
               {activeGuide.title}
             </h1>
 
             <div className="flex justify-center">
               <nav
                 aria-label="Guide steps"
-                className="inline-flex items-center gap-1 rounded-full border border-line bg-surface p-1 shadow-2xs overflow-x-auto max-w-full"
+                className="glass-card inline-flex items-center gap-1 rounded-full p-1.5 overflow-x-auto max-w-full"
               >
                 {tabs.map((t) => {
                   const active = tab === t.id;
@@ -379,10 +384,10 @@ export default function App() {
                     <button
                       key={t.id}
                       onClick={() => setTab(t.id)}
-                      className={`shrink-0 rounded-full px-4 py-2 text-xs sm:text-sm font-medium transition ${
+                      className={`shrink-0 rounded-full px-4 py-2 text-xs sm:text-sm font-semibold transition ${
                         active
-                          ? 'bg-ink text-paper shadow-xs'
-                          : 'text-muted hover:text-ink'
+                          ? 'bg-gradient-to-r from-[#4f46e5] to-[#7c3aed] text-white shadow-[0_6px_16px_-6px_rgba(79,70,229,0.65)]'
+                          : 'text-muted hover:bg-accent-bg/70 hover:text-ink'
                       }`}
                     >
                       {t.label}
@@ -469,8 +474,8 @@ export default function App() {
       )}
 
       {toast && (
-        <div className="fixed bottom-6 left-1/2 z-50 -translate-x-1/2 inline-flex items-center gap-2 rounded-full bg-ink px-4 py-2.5 text-xs font-medium text-paper shadow-lg animate-fade-in-up">
-          <Check className="h-3.5 w-3.5 text-clear-border" />
+        <div className="fixed bottom-6 left-1/2 z-50 -translate-x-1/2 inline-flex items-center gap-2 rounded-full bg-[#1b1830] px-4 py-2.5 text-xs font-medium text-white shadow-xl animate-fade-in-up">
+          <Check className="h-3.5 w-3.5 text-emerald-400" />
           {toast}
         </div>
       )}

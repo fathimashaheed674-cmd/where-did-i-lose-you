@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ArrowRight, Play, Wrench } from 'lucide-react';
+import { ArrowRight, Play, TrendingDown, Wrench } from 'lucide-react';
 import type { Guide } from '../types';
 import {
   alignVersionDiffs,
@@ -30,15 +30,14 @@ export function BeforeAfterView({
     setTargetId(guide.versions[guide.versions.length - 1]?.id ?? '');
   }, [guide.id, guide.versions.length]);
 
-  // Single version friendly prompt
   if (guide.versions.length < 2) {
     const only = guide.versions[0];
     const summary = computeVersionSummary(only, guide.runs);
     const worst = summary.worstStep;
 
     return (
-      <div className="mx-auto max-w-xl rounded-3xl border border-dashed border-line-strong bg-surface p-10 text-center space-y-4 animate-fade-in-up">
-        <h2 className="font-serif text-3xl text-ink">
+      <div className="glass-card mx-auto max-w-xl rounded-3xl p-10 text-center space-y-4 animate-fade-in-up">
+        <h2 className="font-serif text-4xl text-ink">
           Ready to make version 2?
         </h2>
         <p className="text-sm leading-relaxed text-muted">
@@ -48,7 +47,7 @@ export function BeforeAfterView({
         </p>
         <button
           onClick={() => onFixIntoV2(only.id, worst?.step.id)}
-          className="inline-flex items-center gap-2 rounded-full bg-ink px-6 py-3 text-sm font-semibold text-paper hover:bg-ink/90"
+          className="btn-primary inline-flex items-center gap-2 rounded-full px-6 py-3.5 text-sm font-semibold"
         >
           <Wrench className="h-4 w-4" />
           {worst ? `Fix Step ${worst.index + 1} into v2` : 'Create version 2'}
@@ -76,12 +75,12 @@ export function BeforeAfterView({
 
   return (
     <div className="mx-auto max-w-3xl space-y-6 animate-fade-in-up">
-      {/* Simple selector */}
-      <div className="flex flex-wrap items-center justify-center gap-2 text-sm">
+      {/* Selector Pill */}
+      <div className="flex flex-wrap items-center justify-center gap-2.5 text-sm">
         <select
           value={baseVer.id}
           onChange={(e) => setBaseId(e.target.value)}
-          className="rounded-full border border-line bg-surface px-4 py-1.5 text-sm font-medium text-ink focus:border-accent focus:outline-none"
+          className="glass-card rounded-full px-4 py-2 text-sm font-semibold text-ink focus:outline-none focus:ring-2 focus:ring-accent/25"
         >
           {guide.versions.map((v) => (
             <option key={v.id} value={v.id}>
@@ -89,11 +88,11 @@ export function BeforeAfterView({
             </option>
           ))}
         </select>
-        <ArrowRight className="h-4 w-4 text-subtle" />
+        <ArrowRight className="h-4 w-4 text-accent" />
         <select
           value={targetVer.id}
           onChange={(e) => setTargetId(e.target.value)}
-          className="rounded-full border border-line bg-surface px-4 py-1.5 text-sm font-medium text-ink focus:border-accent focus:outline-none"
+          className="glass-card rounded-full px-4 py-2 text-sm font-semibold text-accent focus:outline-none focus:ring-2 focus:ring-accent/25"
         >
           {guide.versions.map((v) => (
             <option key={v.id} value={v.id}>
@@ -103,17 +102,21 @@ export function BeforeAfterView({
         </select>
       </div>
 
-      {/* Notice when same version is selected */}
       {baseVer.id === targetVer.id && (
-        <div className="rounded-2xl border border-line bg-paper p-4 text-center text-sm text-muted">
+        <div className="glass-card-soft rounded-2xl p-4 text-center text-sm font-medium text-muted">
           Pick two different versions above to see what changed.
         </div>
       )}
 
-      {/* Big Friendly Outcome Card */}
+      {/* Lush Gradient Outcome Hero */}
       {hasBothRuns && baseVer.id !== targetVer.id ? (
-        <div className="rounded-3xl border border-clear-border bg-clear-bg/70 p-6 sm:p-8 text-center space-y-4">
-          <h2 className="font-serif text-3xl text-ink">
+        <div className="rounded-[28px] bg-gradient-to-br from-[#047857] via-[#0d9488] to-[#4f46e5] p-6 sm:p-8 text-white shadow-[0_22px_50px_-22px_rgba(79,70,229,0.55)] text-center space-y-5">
+          <div className="inline-flex items-center gap-1.5 rounded-full bg-white/20 backdrop-blur-sm px-3.5 py-1 text-xs font-semibold">
+            <TrendingDown className="h-3.5 w-3.5" />
+            {baseVer.label} → {targetVer.label} impact
+          </div>
+
+          <h2 className="font-serif text-3xl sm:text-4xl tracking-tight">
             {newLost < oldLost
               ? 'Your rewrite made it much clearer.'
               : targetSummary.avgTotalMs < baseSummary.avgTotalMs
@@ -121,41 +124,37 @@ export function BeforeAfterView({
                 : 'Here’s how the two versions compare.'}
           </h2>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2">
-            <div className="rounded-2xl bg-surface/80 p-4">
-              <div className="text-xs text-muted">Confusion rate</div>
-              <div className="mt-1 text-lg font-semibold text-ink">
-                {oldLost}% → <span className="text-clear">{newLost}%</span>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
+            <div className="rounded-2xl bg-white/18 backdrop-blur-sm border border-white/25 p-4">
+              <div className="text-xs font-medium text-white/80">Confusion rate</div>
+              <div className="mt-1 text-xl font-bold tabular-nums">
+                {oldLost}% → {newLost}%
               </div>
             </div>
-            <div className="rounded-2xl bg-surface/80 p-4">
-              <div className="text-xs text-muted">Average time</div>
-              <div className="mt-1 text-lg font-semibold text-ink">
+            <div className="rounded-2xl bg-white/18 backdrop-blur-sm border border-white/25 p-4">
+              <div className="text-xs font-medium text-white/80">Average time</div>
+              <div className="mt-1 text-xl font-bold tabular-nums">
                 {formatDuration(baseSummary.avgTotalMs)} →{' '}
-                <span className="text-clear">
-                  {formatDuration(targetSummary.avgTotalMs)}
-                </span>
+                {formatDuration(targetSummary.avgTotalMs)}
               </div>
             </div>
-            <div className="rounded-2xl bg-surface/80 p-4">
-              <div className="text-xs text-muted">Finished</div>
-              <div className="mt-1 text-lg font-semibold text-ink">
+            <div className="rounded-2xl bg-white/18 backdrop-blur-sm border border-white/25 p-4">
+              <div className="text-xs font-medium text-white/80">Finished</div>
+              <div className="mt-1 text-xl font-bold tabular-nums">
                 {formatPct(baseSummary.completionRate)} →{' '}
-                <span className="text-clear">
-                  {formatPct(targetSummary.completionRate)}
-                </span>
+                {formatPct(targetSummary.completionRate)}
               </div>
             </div>
           </div>
         </div>
       ) : !hasBothRuns ? (
-        <div className="rounded-2xl border border-stall-border bg-stall-bg p-5 flex flex-wrap items-center justify-between gap-3">
-          <p className="text-sm text-ink">
+        <div className="glass-card rounded-2xl border-stall-border bg-gradient-to-r from-amber-50 to-orange-50/70 p-5 flex flex-wrap items-center justify-between gap-3">
+          <p className="text-sm font-medium text-ink">
             <strong>{targetVer.label}</strong> hasn’t been tried yet — run through it to compare results.
           </p>
           <button
             onClick={() => onTryVersion(targetVer.id)}
-            className="inline-flex items-center gap-1.5 rounded-full bg-ink px-4 py-2 text-xs font-semibold text-paper"
+            className="btn-primary inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold"
           >
             <Play className="h-3.5 w-3.5 fill-current" />
             Try {targetVer.label}
@@ -163,22 +162,22 @@ export function BeforeAfterView({
         </div>
       ) : null}
 
-      {/* Clean Side-by-Side Before & After Boxes */}
+      {/* Side-by-Side Before & After Cards */}
       <div className="space-y-4">
         <div className="flex items-center justify-between px-1">
-          <h3 className="text-sm font-medium text-muted">
+          <h3 className="text-sm font-bold text-muted">
             What changed ({allDiffs.filter((d) => d.status !== 'unchanged').length} steps)
           </h3>
           <button
             onClick={() => setShowUnchanged((v) => !v)}
-            className="text-xs font-medium text-subtle hover:text-ink underline underline-offset-4"
+            className="rounded-full bg-white/60 px-3 py-1 text-xs font-semibold text-muted hover:bg-white hover:text-ink transition"
           >
             {showUnchanged ? 'Hide unchanged steps' : 'Show unchanged steps'}
           </button>
         </div>
 
         {visibleDiffs.length === 0 && (
-          <p className="rounded-2xl border border-line bg-surface p-6 text-center text-sm text-muted">
+          <p className="glass-card rounded-2xl p-6 text-center text-sm text-muted">
             No wording changes between {baseVer.label} and {targetVer.label}.
           </p>
         )}
@@ -186,17 +185,17 @@ export function BeforeAfterView({
         {visibleDiffs.map((item, idx) => (
           <div
             key={item.key}
-            className="rounded-2xl border border-line bg-surface p-5 space-y-3"
+            className="glass-card rounded-3xl p-5 space-y-3.5"
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="text-xs font-semibold text-muted">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-accent-bg border border-accent-border px-3 py-0.5 text-xs font-bold text-accent">
                 Step {Math.floor(item.orderIndex) + 1 || idx + 1}
               </span>
               {item.base &&
                 item.target &&
                 item.base.attempts > 0 &&
                 item.target.attempts > 0 && (
-                  <span className="text-xs font-medium text-clear">
+                  <span className="rounded-full bg-clear-bg border border-clear-border px-3 py-0.5 text-xs font-semibold text-clear tabular-nums">
                     Avg time: {formatDuration(item.base.avgMs)} →{' '}
                     {formatDuration(item.target.avgMs)}
                   </span>
@@ -204,22 +203,20 @@ export function BeforeAfterView({
             </div>
 
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              {/* Before */}
-              <div className="rounded-xl bg-lost-bg/60 p-4 space-y-1.5">
-                <span className="text-[11px] font-semibold uppercase tracking-wide text-lost">
+              <div className="rounded-2xl border border-lost-border bg-gradient-to-br from-rose-50 to-orange-50/40 p-4 space-y-1.5">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-lost">
                   Before ({baseVer.label})
                 </span>
-                <p className="text-sm leading-relaxed text-ink/85">
+                <p className="text-sm font-medium leading-relaxed text-ink/85">
                   {item.base?.step.text ?? '— Did not exist —'}
                 </p>
               </div>
 
-              {/* After */}
-              <div className="rounded-xl bg-clear-bg/70 p-4 space-y-1.5">
-                <span className="text-[11px] font-semibold uppercase tracking-wide text-clear">
+              <div className="rounded-2xl border border-clear-border bg-gradient-to-br from-emerald-50 to-teal-50/40 p-4 space-y-1.5">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-clear">
                   After ({targetVer.label})
                 </span>
-                <p className="text-sm leading-relaxed text-ink">
+                <p className="text-sm font-semibold leading-relaxed text-ink">
                   {item.target?.step.text ?? '— Removed —'}
                 </p>
               </div>

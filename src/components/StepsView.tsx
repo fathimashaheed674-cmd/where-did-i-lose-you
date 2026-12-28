@@ -9,6 +9,7 @@ import {
   Play,
   Plus,
   QrCode,
+  Sparkles,
   Trash2,
 } from 'lucide-react';
 import { QRCodeSVG } from 'qrcode.react';
@@ -156,16 +157,17 @@ export function StepsView({
 
   return (
     <div className="mx-auto max-w-2xl space-y-6 animate-fade-in-up">
-      {/* Editable Title */}
-      <div className="space-y-2">
+      {/* Title Card */}
+      <div className="glass-card rounded-3xl p-5 space-y-2">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <span className="text-xs font-medium text-subtle">
-            Editing version {activeVersion.label}
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-accent-bg border border-accent-border px-2.5 py-0.5 text-xs font-semibold text-accent">
+            Version {activeVersion.label}
           </span>
           <button
             onClick={() => setShowPaste((v) => !v)}
-            className="text-xs font-medium text-accent hover:underline underline-offset-4"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-accent hover:text-accent-2 transition"
           >
+            <Sparkles className="h-3.5 w-3.5" />
             {showPaste ? 'Close paste box' : 'Paste a whole list instead'}
           </button>
         </div>
@@ -177,14 +179,14 @@ export function StepsView({
             setDirty(true);
           }}
           placeholder="Guide title"
-          className="w-full rounded-xl border border-transparent bg-transparent px-2 py-1 text-2xl font-semibold text-ink placeholder:text-subtle focus:border-line focus:bg-surface focus:outline-none"
+          className="w-full rounded-xl border border-transparent bg-transparent px-1 py-1 text-xl sm:text-2xl font-bold text-ink placeholder:text-subtle focus:border-accent/30 focus:bg-white focus:px-3 focus:outline-none transition"
         />
       </div>
 
-      {/* Simple Paste Box */}
+      {/* Paste Box */}
       {showPaste && (
-        <div className="rounded-2xl border border-accent-border bg-accent-bg/50 p-5 space-y-3 animate-fade-in-up">
-          <p className="text-sm font-medium text-ink">
+        <div className="glass-card rounded-3xl p-5 space-y-3 border-accent-border bg-gradient-to-br from-indigo-50/90 to-purple-50/80 animate-fade-in-up">
+          <p className="text-sm font-semibold text-ink">
             Paste your instructions below and we’ll split them into steps:
           </p>
           <textarea
@@ -192,18 +194,18 @@ export function StepsView({
             onChange={(e) => setPasteText(e.target.value)}
             rows={4}
             placeholder={`1. Go to Gate B\n2. Walk past the fountain\n3. Take the right elevator`}
-            className="w-full rounded-xl border border-accent-border bg-surface p-3.5 text-sm text-ink placeholder:text-subtle focus:border-accent focus:outline-none"
+            className="w-full rounded-2xl border border-accent-border bg-white p-3.5 text-sm text-ink placeholder:text-subtle focus:border-accent focus:ring-2 focus:ring-accent/15 focus:outline-none"
           />
           <button
             onClick={handleSplitPaste}
-            className="rounded-full bg-accent px-5 py-2 text-sm font-medium text-white hover:bg-accent/90"
+            className="btn-primary rounded-full px-5 py-2 text-sm font-semibold"
           >
             Split into steps
           </button>
         </div>
       )}
 
-      {/* Clean Step Cards */}
+      {/* Glass Step Cards */}
       <div className="space-y-3">
         {steps.map((step, idx) => {
           const isFocused = focusStepId === step.id;
@@ -212,22 +214,24 @@ export function StepsView({
             <div
               key={step.id}
               id={`step-row-${step.id}`}
-              className={`rounded-2xl border bg-surface p-4 sm:p-5 transition ${
+              className={`glass-card rounded-3xl p-4 sm:p-5 transition ${
                 isFocused
-                  ? 'border-lost ring-2 ring-lost/15 shadow-sm'
-                  : 'border-line hover:border-line-strong'
+                  ? 'ring-2 ring-lost/40 border-lost-border bg-gradient-to-r from-rose-50/90 to-white'
+                  : 'hover:shadow-[0_14px_34px_-16px_rgba(30,27,75,0.18)]'
               }`}
             >
-              <div className="flex items-start gap-3">
+              <div className="flex items-start gap-3.5">
                 <span
-                  className={`mt-1 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-semibold ${
-                    isFocused ? 'bg-lost text-white' : 'bg-paper text-muted'
+                  className={`mt-1 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl text-xs font-bold text-white shadow-sm ${
+                    isFocused
+                      ? 'bg-gradient-to-br from-[#e11d48] to-[#f43f5e]'
+                      : 'bg-gradient-to-br from-[#4f46e5] to-[#7c3aed]'
                   }`}
                 >
                   {idx + 1}
                 </span>
 
-                <div className="flex-1 min-w-0 space-y-1.5">
+                <div className="flex-1 min-w-0 space-y-2">
                   <textarea
                     value={step.text}
                     onChange={(e) => {
@@ -239,7 +243,7 @@ export function StepsView({
                     }}
                     rows={Math.max(2, Math.ceil(step.text.length / 64))}
                     placeholder="Write one simple action..."
-                    className="w-full resize-none bg-transparent py-0.5 text-[15px] leading-relaxed text-ink placeholder:text-subtle focus:outline-none"
+                    className="w-full resize-none bg-transparent py-0.5 text-[15px] font-medium leading-relaxed text-ink placeholder:text-subtle focus:outline-none"
                   />
 
                   {tipOpen ? (
@@ -255,7 +259,7 @@ export function StepsView({
                         setDirty(true);
                       }}
                       placeholder="Optional tip shown under this step..."
-                      className="w-full rounded-lg border border-line bg-paper px-3 py-1.5 text-xs text-muted placeholder:text-subtle focus:border-accent focus:bg-surface focus:outline-none"
+                      className="w-full rounded-xl border border-line bg-white/90 px-3 py-1.5 text-xs text-muted placeholder:text-subtle focus:border-accent focus:outline-none"
                     />
                   ) : (
                     <button
@@ -263,7 +267,7 @@ export function StepsView({
                       onClick={() =>
                         setOpenTips((prev) => ({ ...prev, [step.id]: true }))
                       }
-                      className="text-xs text-subtle hover:text-ink transition"
+                      className="text-xs font-medium text-subtle hover:text-accent transition"
                     >
                       + Add tip
                     </button>
@@ -275,7 +279,7 @@ export function StepsView({
                     onClick={() => move(idx, -1)}
                     disabled={idx === 0}
                     title="Move up"
-                    className="rounded p-1 text-subtle hover:bg-paper hover:text-ink disabled:opacity-25"
+                    className="rounded-lg p-1 text-subtle hover:bg-accent-bg hover:text-accent disabled:opacity-25 transition"
                   >
                     <ArrowUp className="h-3.5 w-3.5" />
                   </button>
@@ -283,7 +287,7 @@ export function StepsView({
                     onClick={() => move(idx, 1)}
                     disabled={idx === steps.length - 1}
                     title="Move down"
-                    className="rounded p-1 text-subtle hover:bg-paper hover:text-ink disabled:opacity-25"
+                    className="rounded-lg p-1 text-subtle hover:bg-accent-bg hover:text-accent disabled:opacity-25 transition"
                   >
                     <ArrowDown className="h-3.5 w-3.5" />
                   </button>
@@ -295,7 +299,7 @@ export function StepsView({
                     }}
                     disabled={steps.length <= 1}
                     title="Remove step"
-                    className="rounded p-1 text-subtle hover:bg-lost-bg hover:text-lost disabled:opacity-25"
+                    className="rounded-lg p-1 text-subtle hover:bg-lost-bg hover:text-lost disabled:opacity-25 transition"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
                   </button>
@@ -303,7 +307,7 @@ export function StepsView({
               </div>
 
               {isFocused && (
-                <p className="mt-2 ml-10 text-xs font-medium text-lost">
+                <p className="mt-2.5 ml-11 text-xs font-semibold text-lost">
                   Rewrite this step so it’s clearer, then click Save below.
                 </p>
               )}
@@ -319,19 +323,19 @@ export function StepsView({
             ]);
             setDirty(true);
           }}
-          className="flex w-full items-center justify-center gap-1.5 rounded-2xl border border-dashed border-line-strong py-3.5 text-sm font-medium text-muted transition hover:bg-surface hover:text-ink"
+          className="glass-card-soft flex w-full items-center justify-center gap-1.5 rounded-2xl border border-dashed border-accent-border py-3.5 text-sm font-semibold text-accent transition hover:bg-white"
         >
           <Plus className="h-4 w-4" />
           Add another step
         </button>
       </div>
 
-      {/* Simple Action Bar */}
-      <div className="flex flex-wrap items-center gap-3 pt-2">
+      {/* Action Bar */}
+      <div className="flex flex-wrap items-center gap-3 pt-1">
         <button
           onClick={handleSave}
           disabled={!dirty}
-          className="rounded-full bg-ink px-6 py-3 text-sm font-semibold text-paper transition hover:bg-ink/90 disabled:opacity-40"
+          className="btn-primary rounded-full px-6 py-3 text-sm font-semibold"
         >
           {hasRunsOnThisVersion
             ? `Save as new version (${nextLabel})`
@@ -339,34 +343,36 @@ export function StepsView({
         </button>
         <button
           onClick={onTryIt}
-          className="inline-flex items-center gap-2 rounded-full border border-line-strong bg-surface px-5 py-3 text-sm font-medium text-ink transition hover:bg-paper"
+          className="inline-flex items-center gap-2 rounded-full bg-white/90 border border-white px-5 py-3 text-sm font-semibold text-ink shadow-sm transition hover:bg-white hover:-translate-y-0.5"
         >
-          <Play className="h-4 w-4 fill-current" />
+          <Play className="h-4 w-4 fill-accent text-accent" />
           Try it yourself
         </button>
       </div>
 
-      {/* Simple Share Box + Optional QR Code */}
-      <div className="rounded-2xl border border-line bg-surface p-5 sm:p-6 space-y-4">
+      {/* Share & QR Card */}
+      <div className="glass-card rounded-3xl p-5 sm:p-6 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <Link2 className="h-4 w-4 text-accent" />
-            <h3 className="text-sm font-semibold text-ink">Send to someone</h3>
+          <div className="flex items-center gap-2.5">
+            <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-[#4f46e5] to-[#06b6d4] text-white shadow-sm">
+              <Link2 className="h-4 w-4" />
+            </span>
+            <h3 className="text-sm font-bold text-ink">Send to someone</h3>
           </div>
 
           <div className="flex items-center gap-3">
             <button
               onClick={() => setShowQr((v) => !v)}
-              className="inline-flex items-center gap-1.5 text-xs font-medium text-muted hover:text-ink"
+              className="inline-flex items-center gap-1.5 rounded-full bg-accent-bg px-3 py-1 text-xs font-semibold text-accent hover:bg-accent/15 transition"
             >
               <QrCode className="h-3.5 w-3.5" />
-              {showQr ? 'Hide QR code' : 'Show QR code'}
+              {showQr ? 'Hide QR' : 'QR code'}
             </button>
             <a
               href={shareUrl}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-1 text-xs font-medium text-muted hover:text-ink"
+              className="inline-flex items-center gap-1 text-xs font-semibold text-muted hover:text-ink transition"
             >
               <ExternalLink className="h-3.5 w-3.5" />
               Preview
@@ -383,11 +389,11 @@ export function StepsView({
             readOnly
             value={shareUrl}
             onFocus={(e) => e.currentTarget.select()}
-            className="flex-1 truncate rounded-xl border border-line bg-paper px-3.5 py-2.5 text-xs text-muted focus:outline-none"
+            className="flex-1 truncate rounded-xl border border-line bg-white px-3.5 py-2.5 text-xs text-muted focus:outline-none"
           />
           <button
             onClick={handleCopyLink}
-            className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl bg-accent px-5 py-2.5 text-sm font-medium text-white transition hover:bg-accent/90"
+            className="btn-primary inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl px-5 py-2.5 text-sm font-semibold"
           >
             {copied ? (
               <>
@@ -404,19 +410,19 @@ export function StepsView({
         </div>
 
         {showQr && (
-          <div className="rounded-xl border border-line bg-paper p-5 flex flex-col items-center gap-3 animate-fade-in-up">
+          <div className="rounded-2xl border border-line bg-white/80 p-5 flex flex-col items-center gap-3 animate-fade-in-up">
             {canShowQr ? (
               <>
-                <div className="rounded-xl bg-white p-3 shadow-xs border border-line/60">
+                <div className="rounded-2xl bg-white p-3.5 shadow-md border border-line/60">
                   <QRCodeSVG
                     value={shareUrl}
                     size={176}
                     level="L"
                     bgColor="#ffffff"
-                    fgColor="#141413"
+                    fgColor="#1b1830"
                   />
                 </div>
-                <p className="text-xs text-muted text-center">
+                <p className="text-xs font-medium text-muted text-center">
                   Point any phone camera here to open these steps.
                 </p>
               </>
@@ -429,14 +435,14 @@ export function StepsView({
         )}
       </div>
 
-      {/* Quiet delete guide action at the very bottom */}
+      {/* Quiet delete guide action */}
       <div className="flex justify-center pt-2">
         {confirmDelete ? (
-          <div className="inline-flex items-center gap-2 rounded-full border border-lost-border bg-lost-bg px-4 py-2 text-xs">
-            <span className="font-medium text-lost">Delete this guide?</span>
+          <div className="glass-card inline-flex items-center gap-2 rounded-full border-lost-border px-4 py-2 text-xs">
+            <span className="font-semibold text-lost">Delete this guide?</span>
             <button
               onClick={onDeleteGuide}
-              className="rounded-full bg-lost px-3 py-1 font-semibold text-white hover:bg-lost/90"
+              className="btn-danger rounded-full px-3 py-1 font-semibold"
             >
               Yes, delete
             </button>
@@ -450,7 +456,7 @@ export function StepsView({
         ) : (
           <button
             onClick={() => setConfirmDelete(true)}
-            className="inline-flex items-center gap-1.5 text-xs font-medium text-subtle transition hover:text-lost"
+            className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium text-subtle transition hover:bg-lost-bg hover:text-lost"
           >
             <Trash2 className="h-3.5 w-3.5" />
             Delete this guide

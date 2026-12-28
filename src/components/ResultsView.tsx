@@ -1,6 +1,9 @@
 import { useState } from 'react';
 import {
+  AlertCircle,
+  CheckCircle2,
   ChevronDown,
+  Clock,
   Play,
   Trash2,
   Upload,
@@ -82,14 +85,14 @@ export function ResultsView({
 
   if (summary.runCount === 0) {
     return (
-      <div className="mx-auto max-w-xl rounded-3xl border border-dashed border-line-strong bg-surface p-10 text-center space-y-4 animate-fade-in-up">
+      <div className="glass-card mx-auto max-w-xl rounded-3xl p-10 text-center space-y-4 animate-fade-in-up">
         <h2 className="font-serif text-3xl text-ink">No results yet</h2>
         <p className="text-sm text-muted">
           Try stepping through <strong>{activeVersion.label}</strong> yourself — or send the link from the Steps tab to a friend.
         </p>
         <button
           onClick={onTryIt}
-          className="inline-flex items-center gap-2 rounded-full bg-ink px-6 py-3 text-sm font-semibold text-paper hover:bg-ink/90"
+          className="btn-primary inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-semibold"
         >
           <Play className="h-4 w-4 fill-current" />
           Try it now
@@ -98,36 +101,52 @@ export function ResultsView({
     );
   }
 
-  // Plain-English takeaway sentence
   const hasBigProblem =
-    worst && (worst.lostCount > 0 || worst.droppedCount > 0 || worst.silentStallCount > 0);
+    worst &&
+    (worst.lostCount > 0 || worst.droppedCount > 0 || worst.silentStallCount > 0);
+  const isLostProblem =
+    hasBigProblem && worst.lostCount + worst.droppedCount > 0;
+
   const headline = hasBigProblem
-    ? worst.lostCount + worst.droppedCount > 0
+    ? isLostProblem
       ? `Most people got stuck on Step ${worst.index + 1}.`
       : `Step ${worst.index + 1} slowed people down.`
     : 'Everyone sailed right through!';
 
   const subline = hasBigProblem
-    ? worst.lostCount + worst.droppedCount > 0
+    ? isLostProblem
       ? `${worst.lostCount + worst.droppedCount} of ${worst.attempts} people hit a snag here and took about ${formatDuration(worst.avgMs)}.`
       : `Nobody tapped “I’m confused,” but ${worst.silentStallCount} of ${worst.attempts} people paused much longer than usual here (~${formatDuration(worst.avgMs)}).`
     : `All ${summary.runCount} people finished cleanly with no big snags.`;
 
+  // Rich expressive hero banner gradient matching the result state
+  const heroGradient = isLostProblem
+    ? 'bg-gradient-to-br from-[#be123c] via-[#e11d48] to-[#f97316] shadow-[0_20px_48px_-20px_rgba(225,29,72,0.55)]'
+    : hasBigProblem
+      ? 'bg-gradient-to-br from-[#b45309] via-[#d97706] to-[#f59e0b] shadow-[0_20px_48px_-20px_rgba(217,119,6,0.5)]'
+      : 'bg-gradient-to-br from-[#047857] via-[#059669] to-[#0d9488] shadow-[0_20px_48px_-20px_rgba(5,150,105,0.55)]';
+
+  const HeroIcon = isLostProblem
+    ? AlertCircle
+    : hasBigProblem
+      ? Clock
+      : CheckCircle2;
+
   return (
     <div className="mx-auto max-w-2xl space-y-6 animate-fade-in-up">
-      {/* Version toggle (only shown when more than 1 version exists) */}
+      {/* Version toggle */}
       {guide.versions.length >= 2 && (
-        <div className="flex items-center justify-between gap-3">
-          <div className="inline-flex rounded-full border border-line bg-surface p-1">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="glass-card inline-flex rounded-full p-1">
             {guide.versions.map((ver) => {
               const count = guide.runs.filter((r) => r.versionId === ver.id).length;
               return (
                 <button
                   key={ver.id}
                   onClick={() => onSelectVersion(ver.id)}
-                  className={`rounded-full px-4 py-1.5 text-xs font-medium transition ${
+                  className={`rounded-full px-4 py-1.5 text-xs font-semibold transition ${
                     ver.id === activeVersion.id
-                      ? 'bg-ink text-paper'
+                      ? 'bg-gradient-to-r from-[#4f46e5] to-[#7c3aed] text-white shadow-sm'
                       : 'text-muted hover:text-ink'
                   }`}
                 >
@@ -137,68 +156,66 @@ export function ResultsView({
             })}
           </div>
           {activeVersion.note && (
-            <span className="hidden sm:inline text-xs text-subtle truncate">
+            <span className="hidden sm:inline text-xs font-medium text-muted truncate">
               {activeVersion.note}
             </span>
           )}
         </div>
       )}
 
-      {/* ONE Big Plain-English Takeaway Card */}
-      <div
-        className={`rounded-3xl border p-6 sm:p-8 ${
-          hasBigProblem && worst.lostCount + worst.droppedCount > 0
-            ? 'border-lost-border bg-lost-bg/60'
-            : hasBigProblem
-              ? 'border-stall-border bg-stall-bg/70'
-              : 'border-clear-border bg-clear-bg/70'
-        }`}
-      >
+      {/* Bold Gradient Takeaway Hero Card */}
+      <div className={`rounded-[28px] p-6 sm:p-8 text-white ${heroGradient}`}>
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-5">
-          <div className="space-y-1.5">
-            <h2 className="font-serif text-3xl tracking-tight text-ink">
+          <div className="space-y-2">
+            <div className="inline-flex items-center gap-1.5 rounded-full bg-white/20 backdrop-blur-sm px-3 py-1 text-xs font-semibold text-white">
+              <HeroIcon className="h-3.5 w-3.5" />
+              Version {activeVersion.label} summary
+            </div>
+            <h2 className="font-serif text-3xl sm:text-4xl tracking-tight leading-tight">
               {headline}
             </h2>
-            <p className="text-sm leading-relaxed text-ink/75">{subline}</p>
+            <p className="text-sm leading-relaxed text-white/90 max-w-md">
+              {subline}
+            </p>
           </div>
 
           {hasBigProblem && worst && (
             <button
               onClick={() => onEditStep(worst.step.id, activeVersion.id)}
-              className="inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-ink px-5 py-3 text-sm font-semibold text-paper transition hover:bg-ink/90"
+              className="inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-white px-5 py-3 text-sm font-bold text-[#1b1830] shadow-lg transition hover:scale-[1.03] active:scale-[0.98]"
             >
-              <Wrench className="h-4 w-4" />
+              <Wrench className="h-4 w-4 text-lost" />
               Fix Step {worst.index + 1}
             </button>
           )}
         </div>
 
-        {/* Simple 3-Number Summary */}
-        <div className="mt-6 grid grid-cols-3 gap-4 border-t border-ink/10 pt-5">
-          <div>
-            <div className="text-xs text-muted">Finished</div>
-            <div className="mt-0.5 text-lg font-semibold text-ink">
+        {/* Crisp Frosted Stat Tiles */}
+        <div className="mt-6 grid grid-cols-3 gap-3">
+          <div className="rounded-2xl bg-white/18 backdrop-blur-sm border border-white/25 px-4 py-3">
+            <div className="text-[11px] font-medium text-white/80">Finished</div>
+            <div className="mt-0.5 text-lg sm:text-xl font-bold tabular-nums">
               {summary.completedCount} of {summary.runCount}
             </div>
           </div>
-          <div>
-            <div className="text-xs text-muted">Avg. time</div>
-            <div className="mt-0.5 text-lg font-semibold text-ink">
+          <div className="rounded-2xl bg-white/18 backdrop-blur-sm border border-white/25 px-4 py-3">
+            <div className="text-[11px] font-medium text-white/80">Avg. time</div>
+            <div className="mt-0.5 text-lg sm:text-xl font-bold tabular-nums">
               {formatDuration(summary.avgTotalMs)}
             </div>
           </div>
-          <div>
-            <div className="text-xs text-muted">Hit confusion</div>
-            <div className="mt-0.5 text-lg font-semibold text-ink">
+          <div className="rounded-2xl bg-white/18 backdrop-blur-sm border border-white/25 px-4 py-3">
+            <div className="text-[11px] font-medium text-white/80">Hit confusion</div>
+            <div className="mt-0.5 text-lg sm:text-xl font-bold tabular-nums">
               {formatPct(summary.runsWithConfusionRate)}
             </div>
           </div>
         </div>
       </div>
 
-      {/* Combined Step-by-Step Breakdown (one clean card per step!) */}
+      {/* Step-by-Step Breakdown */}
       <div className="space-y-3">
-        <h3 className="text-sm font-medium text-muted px-1">
+        <h3 className="text-sm font-bold text-muted px-1">
           Every step, in order
         </h3>
 
@@ -213,21 +230,27 @@ export function ResultsView({
                   ? `${m.silentStallCount} paused longer than usual`
                   : 'Smooth';
 
-          const barColor =
+          const barGradient =
             problemCount > 0
-              ? 'bg-lost'
+              ? 'bg-gradient-to-r from-[#e11d48] to-[#fb7185]'
               : m.silentStallCount > 0
-                ? 'bg-stall'
-                : 'bg-clear';
+                ? 'bg-gradient-to-r from-[#d97706] to-[#fbbf24]'
+                : 'bg-gradient-to-r from-[#059669] to-[#34d399]';
 
           const badgeColor =
             problemCount > 0
-              ? 'text-lost bg-lost-bg'
+              ? 'text-lost bg-lost-bg border-lost-border'
               : m.silentStallCount > 0
-                ? 'text-stall bg-stall-bg'
-                : 'text-clear bg-clear-bg';
+                ? 'text-stall bg-stall-bg border-stall-border'
+                : 'text-clear bg-clear-bg border-clear-border';
 
-          // Visual fill represents share of people who struggled (or full subtle bar if smooth)
+          const numBadge =
+            problemCount > 0
+              ? 'bg-gradient-to-br from-[#e11d48] to-[#f43f5e] text-white'
+              : m.silentStallCount > 0
+                ? 'bg-gradient-to-br from-[#d97706] to-[#f59e0b] text-white'
+                : 'bg-gradient-to-br from-[#059669] to-[#0d9488] text-white';
+
           const strugglePct =
             m.attempts > 0
               ? Math.round(
@@ -238,70 +261,66 @@ export function ResultsView({
           return (
             <div
               key={m.step.id}
-              className="rounded-2xl border border-line bg-surface p-5 space-y-3"
+              className="glass-card rounded-3xl p-5 space-y-3.5 transition hover:shadow-[0_16px_38px_-18px_rgba(30,27,75,0.18)]"
             >
               <div className="flex items-start justify-between gap-3">
-                <div className="flex items-start gap-3 min-w-0">
+                <div className="flex items-start gap-3.5 min-w-0">
                   <span
-                    className={`mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-semibold ${
-                      problemCount > 0
-                        ? 'bg-lost text-white'
-                        : m.silentStallCount > 0
-                          ? 'bg-stall text-white'
-                          : 'bg-paper text-muted'
-                    }`}
+                    className={`mt-0.5 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-xl text-xs font-bold shadow-xs ${numBadge}`}
                   >
                     {m.index + 1}
                   </span>
-                  <p className="text-[15px] leading-relaxed text-ink">
+                  <p className="text-[15px] font-semibold leading-relaxed text-ink">
                     {m.step.text}
                   </p>
                 </div>
 
                 <button
                   onClick={() => onEditStep(m.step.id, activeVersion.id)}
-                  className="shrink-0 text-xs font-medium text-muted hover:text-ink underline underline-offset-4"
+                  className="shrink-0 rounded-full bg-paper px-3 py-1 text-xs font-semibold text-muted hover:bg-accent-bg hover:text-accent transition"
                 >
                   Edit
                 </button>
               </div>
 
-              {/* Simple Status Row + Visual Bar */}
-              <div className="pl-9 space-y-2">
+              {/* Status + Vibrant Bar */}
+              <div className="pl-10 space-y-2">
                 <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                  <span className={`rounded-full px-2.5 py-0.5 font-medium ${badgeColor}`}>
+                  <span
+                    className={`rounded-full border px-2.5 py-0.5 font-semibold ${badgeColor}`}
+                  >
                     {statusLabel}
                   </span>
-                  <span className="text-subtle">
+                  <span className="font-medium text-subtle tabular-nums">
                     avg {formatDuration(m.avgMs)}
                   </span>
                 </div>
 
-                <div className="h-2 w-full overflow-hidden rounded-full bg-paper">
+                <div className="h-2.5 w-full overflow-hidden rounded-full bg-paper">
                   <div
-                    className={`h-full rounded-full transition-all duration-300 ${barColor}`}
+                    className={`h-full rounded-full transition-all duration-500 ${barGradient}`}
                     style={{
                       width: `${
                         problemCount > 0 || m.silentStallCount > 0
-                          ? Math.max(10, strugglePct)
+                          ? Math.max(12, strugglePct)
                           : 100
                       }%`,
                       opacity:
-                        problemCount > 0 || m.silentStallCount > 0 ? 1 : 0.35,
+                        problemCount > 0 || m.silentStallCount > 0 ? 1 : 0.45,
                     }}
                   />
                 </div>
               </div>
 
-              {/* Friendly Reader Quotes */}
+              {/* Quote Bubbles */}
               {m.notes.length > 0 && (
-                <div className="pl-9 pt-1 space-y-1.5">
+                <div className="pl-10 pt-1 space-y-2">
                   {m.notes.map((n, i) => (
                     <div
                       key={i}
-                      className="rounded-xl bg-paper px-3.5 py-2 text-xs text-ink/85"
+                      className="rounded-2xl border border-line/80 bg-white/90 px-4 py-2.5 text-xs text-ink/90 shadow-2xs"
                     >
-                      <span className="font-semibold text-ink">
+                      <span className="font-bold text-ink">
                         {n.readerLabel}:
                       </span>{' '}
                       “{n.note}”
@@ -314,11 +333,11 @@ export function ResultsView({
         })}
       </div>
 
-      {/* Quiet collapsed section for less-common tools */}
+      {/* Quiet collapsed section */}
       <div className="pt-2">
         <button
           onClick={() => setShowMore((v) => !v)}
-          className="inline-flex items-center gap-1.5 text-xs font-medium text-subtle hover:text-ink"
+          className="inline-flex items-center gap-1.5 rounded-full bg-white/60 px-3.5 py-1.5 text-xs font-semibold text-muted hover:bg-white hover:text-ink transition"
         >
           <ChevronDown
             className={`h-4 w-4 transition-transform ${showMore ? 'rotate-180' : ''}`}
@@ -327,10 +346,9 @@ export function ResultsView({
         </button>
 
         {showMore && (
-          <div className="mt-3 rounded-2xl border border-line bg-surface p-5 space-y-5 animate-fade-in-up">
-            {/* Import friend's result link */}
+          <div className="glass-card mt-3 rounded-3xl p-5 space-y-5 animate-fade-in-up">
             <div className="space-y-2">
-              <div className="flex items-center gap-1.5 text-sm font-medium text-ink">
+              <div className="flex items-center gap-1.5 text-sm font-bold text-ink">
                 <Upload className="h-4 w-4 text-accent" />
                 Add a friend’s result link
               </div>
@@ -339,40 +357,39 @@ export function ResultsView({
                   value={importText}
                   onChange={(e) => setImportText(e.target.value)}
                   placeholder="Paste the link your friend sent back..."
-                  className="flex-1 rounded-xl border border-line bg-paper px-3 py-2 text-xs text-ink placeholder:text-subtle focus:border-accent focus:outline-none"
+                  className="flex-1 rounded-xl border border-line bg-white px-3.5 py-2 text-xs text-ink placeholder:text-subtle focus:border-accent focus:outline-none"
                 />
                 <button
                   onClick={handleImport}
-                  className="rounded-xl bg-accent px-4 py-2 text-xs font-medium text-white hover:bg-accent/90"
+                  className="btn-primary rounded-xl px-4 py-2 text-xs font-semibold"
                 >
                   Add
                 </button>
               </div>
             </div>
 
-            {/* Individual runs list */}
             <div className="space-y-2 border-t border-line pt-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="text-xs font-medium text-muted">
+                <div className="text-xs font-semibold text-muted">
                   People who tried {activeVersion.label}
                 </div>
                 {sampleRunsCount > 0 && (
                   <button
                     onClick={onClearSampleRuns}
-                    className="text-xs font-medium text-lost hover:underline underline-offset-4"
+                    className="text-xs font-semibold text-lost hover:underline underline-offset-4"
                   >
                     Clear {sampleRunsCount} example {sampleRunsCount === 1 ? 'run' : 'runs'}
                   </button>
                 )}
               </div>
-              <div className="divide-y divide-line">
+              <div className="divide-y divide-line/80">
                 {summary.runs.map((run) => (
                   <div
                     key={run.id}
-                    className="flex items-center justify-between py-2 text-xs"
+                    className="flex items-center justify-between py-2.5 text-xs"
                   >
                     <div>
-                      <span className="font-medium text-ink">
+                      <span className="font-semibold text-ink">
                         {run.readerLabel}
                       </span>
                       <span className="ml-2 text-subtle">
@@ -386,7 +403,7 @@ export function ResultsView({
                     </div>
                     <button
                       onClick={() => onDeleteRun(run.id)}
-                      className="rounded p-1 text-subtle hover:bg-lost-bg hover:text-lost"
+                      className="rounded-lg p-1 text-subtle hover:bg-lost-bg hover:text-lost transition"
                       title="Delete run"
                     >
                       <Trash2 className="h-3.5 w-3.5" />

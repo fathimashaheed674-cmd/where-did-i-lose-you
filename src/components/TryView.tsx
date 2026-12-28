@@ -5,6 +5,7 @@ import {
   Check,
   Copy,
   HelpCircle,
+  PartyPopper,
   RotateCcw,
 } from 'lucide-react';
 import {
@@ -61,7 +62,6 @@ export function TryView({
   const [copiedResult, setCopiedResult] = useState(false);
   const [friendName, setFriendName] = useState('');
 
-  // Measure reading time quietly in the background without stressing the reader
   const stepStartRef = useRef<number>(Date.now());
 
   useEffect(() => {
@@ -100,7 +100,6 @@ export function TryView({
       setCompleted(didComplete);
       setFinished(true);
 
-      // Auto-save when testing locally so results show up instantly with zero extra clicks
       if (onFinishSaveRun) {
         const totalMs = nextEvents.reduce((acc, e) => acc + e.durationMs, 0);
         onFinishSaveRun({
@@ -145,7 +144,6 @@ export function TryView({
     );
   };
 
-  // Gentle keyboard shortcuts without visual clutter
   useEffect(() => {
     if (finished) return;
     const onKeyDown = (e: KeyboardEvent) => {
@@ -227,73 +225,80 @@ export function TryView({
     >
       {standalone && (
         <div className="mb-8 flex items-center justify-between">
-          <span className="font-serif text-xl text-ink">Where Did I Lose You?</span>
+          <div className="flex items-center gap-2.5">
+            <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-[#4f46e5] via-[#7c3aed] to-[#e11d48] text-xs font-extrabold text-white shadow-sm">
+              ?!
+            </span>
+            <span className="font-serif text-xl text-ink">Where Did I Lose You?</span>
+          </div>
           {onExitStandalone && (
             <button
               onClick={onExitStandalone}
-              className="text-xs font-medium text-muted hover:text-ink underline underline-offset-4"
+              className="rounded-full bg-white/80 px-3.5 py-1.5 text-xs font-semibold text-muted shadow-2xs hover:bg-white hover:text-ink transition"
             >
-              Back to app
+              Open app
             </button>
           )}
         </div>
       )}
 
-      {/* Calm, distraction-free card */}
-      <div className="overflow-hidden rounded-3xl border border-line bg-surface shadow-[0_8px_32px_-18px_rgba(20,20,19,0.16)]">
-        {/* Progress bar */}
-        <div className="h-1.5 w-full bg-paper">
+      {/* Gorgeous Focus Card */}
+      <div className="glass-card overflow-hidden rounded-[28px]">
+        {/* Vibrant Gradient Progress Bar */}
+        <div className="h-2 w-full bg-accent-bg/80">
           <div
-            className="h-full bg-ink transition-all duration-300"
+            className="h-full bg-gradient-to-r from-[#4f46e5] via-[#7c3aed] to-[#ec4899] transition-all duration-500 ease-out"
             style={{ width: `${progress}%` }}
           />
         </div>
 
         {!finished && currentStep && (
           <div className="p-7 sm:p-10">
-            <div className="mb-6 flex items-center justify-between text-xs text-subtle">
-              <span className="truncate font-medium text-muted">{title}</span>
-              <span className="shrink-0 ml-3 font-medium">
+            <div className="mb-7 flex items-center justify-between gap-3">
+              <span className="truncate text-xs font-semibold text-muted">
+                {title}
+              </span>
+              <span className="shrink-0 rounded-full bg-accent-bg border border-accent-border px-3 py-1 text-xs font-bold text-accent">
                 Step {stepIndex + 1} of {steps.length}
               </span>
             </div>
 
-            <p className="text-2xl sm:text-[26px] font-medium leading-snug tracking-tight text-ink">
+            <p className="text-2xl sm:text-[28px] font-bold leading-snug tracking-tight text-ink">
               {currentStep.text}
             </p>
 
             {currentStep.hint && (
-              <p className="mt-4 text-sm text-muted leading-relaxed">
+              <div className="mt-5 rounded-2xl border border-accent-border/70 bg-accent-bg/60 px-4 py-3 text-sm font-medium text-accent">
                 Tip: {currentStep.hint}
-              </p>
+              </div>
             )}
 
             {!askingWhy ? (
               <div className="mt-10 flex flex-col sm:flex-row gap-3">
                 <button
                   onClick={handleGotIt}
-                  className="inline-flex flex-1 items-center justify-center gap-2 rounded-2xl bg-ink px-6 py-4 text-base font-semibold text-paper transition hover:bg-ink/90 active:scale-[0.98]"
+                  className="btn-success inline-flex flex-1 items-center justify-center gap-2 rounded-2xl px-6 py-4 text-base font-bold"
                 >
                   <Check className="h-5 w-5" />
                   Got it, next
                 </button>
                 <button
                   onClick={() => setAskingWhy(true)}
-                  className="inline-flex flex-1 items-center justify-center gap-2 rounded-2xl border border-lost-border bg-lost-bg px-6 py-4 text-base font-semibold text-lost transition hover:bg-lost/15 active:scale-[0.98]"
+                  className="inline-flex flex-1 items-center justify-center gap-2 rounded-2xl border-2 border-lost-border bg-lost-bg px-6 py-4 text-base font-bold text-lost transition hover:bg-rose-100 hover:-translate-y-0.5"
                 >
                   <HelpCircle className="h-5 w-5" />
                   I’m confused
                 </button>
               </div>
             ) : (
-              <div className="mt-8 rounded-2xl border border-lost-border bg-lost-bg/60 p-5 space-y-4 animate-fade-in-up">
+              <div className="mt-8 rounded-2xl border border-lost-border bg-gradient-to-br from-rose-50 to-orange-50/70 p-5 space-y-4 animate-fade-in-up">
                 <div className="flex items-center justify-between">
-                  <h3 className="text-sm font-semibold text-ink">
+                  <h3 className="text-sm font-bold text-ink">
                     What was confusing?
                   </h3>
                   <button
                     onClick={() => setAskingWhy(false)}
-                    className="text-xs font-medium text-muted hover:text-ink"
+                    className="text-xs font-semibold text-muted hover:text-ink"
                   >
                     Never mind
                   </button>
@@ -304,10 +309,10 @@ export function TryView({
                     <button
                       key={r.id}
                       onClick={() => setReason(r.id)}
-                      className={`rounded-full border px-3.5 py-2 text-xs font-medium transition ${
+                      className={`rounded-full border px-3.5 py-2 text-xs font-semibold transition ${
                         reason === r.id
-                          ? 'border-lost bg-lost text-white'
-                          : 'border-lost-border bg-surface text-ink hover:border-lost'
+                          ? 'border-lost bg-gradient-to-r from-[#e11d48] to-[#f43f5e] text-white shadow-sm'
+                          : 'border-lost-border bg-white text-ink hover:border-lost'
                       }`}
                     >
                       {r.label}
@@ -320,20 +325,20 @@ export function TryView({
                   onChange={(e) => setNote(e.target.value)}
                   rows={2}
                   placeholder="Optional: tell them what threw you off..."
-                  className="w-full rounded-xl border border-lost-border bg-surface p-3 text-sm text-ink placeholder:text-subtle focus:border-lost focus:outline-none"
+                  className="w-full rounded-xl border border-lost-border bg-white p-3 text-sm text-ink placeholder:text-subtle focus:border-lost focus:ring-2 focus:ring-lost/15 focus:outline-none"
                 />
 
                 <div className="flex flex-col sm:flex-row gap-2">
                   <button
                     onClick={() => handleConfusedSubmit(false)}
-                    className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-lost px-5 py-3 text-sm font-semibold text-white hover:bg-lost/90"
+                    className="btn-danger inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl px-5 py-3 text-sm font-bold"
                   >
                     Note it &amp; keep going
                     <ArrowRight className="h-4 w-4" />
                   </button>
                   <button
                     onClick={() => handleConfusedSubmit(true)}
-                    className="rounded-xl border border-line-strong bg-surface px-4 py-3 text-xs font-medium text-muted hover:text-ink"
+                    className="rounded-xl border border-line-strong bg-white px-4 py-3 text-xs font-semibold text-muted hover:text-ink"
                   >
                     Stop here
                   </button>
@@ -344,7 +349,7 @@ export function TryView({
             {stepIndex > 0 && (
               <button
                 onClick={handleBack}
-                className="mt-8 inline-flex items-center gap-1 text-xs font-medium text-subtle hover:text-ink"
+                className="mt-8 inline-flex items-center gap-1 text-xs font-semibold text-subtle hover:text-ink transition"
               >
                 <ArrowLeft className="h-3.5 w-3.5" />
                 Go back
@@ -353,15 +358,15 @@ export function TryView({
           </div>
         )}
 
-        {/* Friendly Finish Screen */}
+        {/* Celebratory Finish Screen */}
         {finished && (
           <div className="p-7 sm:p-10 text-center space-y-5 animate-fade-in-up">
-            <div className="mx-auto inline-flex h-12 w-12 items-center justify-center rounded-full bg-clear-bg text-clear">
-              <Check className="h-6 w-6" />
+            <div className="mx-auto inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-[#059669] to-[#0d9488] text-white shadow-[0_12px_28px_-10px_rgba(5,150,105,0.65)]">
+              <PartyPopper className="h-7 w-7" />
             </div>
 
             <div>
-              <h2 className="font-serif text-3xl text-ink">
+              <h2 className="font-serif text-4xl text-ink">
                 {completed ? 'All done — thank you!' : 'Thanks for letting us know.'}
               </h2>
               <p className="mt-2 text-sm text-muted">
@@ -380,7 +385,7 @@ export function TryView({
               <div className="pt-2">
                 <button
                   onClick={onSeeResults}
-                  className="inline-flex items-center justify-center gap-2 rounded-full bg-ink px-7 py-3.5 text-sm font-semibold text-paper transition hover:bg-ink/90"
+                  className="btn-primary inline-flex items-center justify-center gap-2 rounded-full px-7 py-3.5 text-sm font-bold"
                 >
                   See your results
                   <ArrowRight className="h-4 w-4" />
@@ -391,13 +396,13 @@ export function TryView({
               </div>
             )}
 
-            {/* Friend return link with optional name */}
+            {/* Friend return link */}
             <div
-              className={`rounded-2xl border border-line bg-paper p-4 text-left space-y-3 ${
+              className={`rounded-2xl border border-line bg-white/80 p-4 text-left space-y-3 ${
                 standalone ? 'mt-4' : 'mt-6'
               }`}
             >
-              <p className="text-xs font-medium text-ink">
+              <p className="text-xs font-semibold text-ink">
                 {standalone
                   ? 'Send this link back to the author so they can see where you got stuck:'
                   : 'Sharing across devices? Copy your result link:'}
@@ -409,7 +414,7 @@ export function TryView({
                   onChange={(e) => setFriendName(e.target.value)}
                   maxLength={32}
                   placeholder="Your name (optional)"
-                  className="w-full rounded-lg border border-line bg-surface px-3 py-2 text-xs text-ink placeholder:text-subtle focus:border-accent focus:outline-none"
+                  className="w-full rounded-xl border border-line bg-white px-3.5 py-2 text-xs text-ink placeholder:text-subtle focus:border-accent focus:outline-none"
                 />
               )}
 
@@ -418,11 +423,11 @@ export function TryView({
                   readOnly
                   value={resultUrl}
                   onFocus={(e) => e.currentTarget.select()}
-                  className="flex-1 truncate rounded-lg border border-line bg-surface px-3 py-2 text-xs text-muted"
+                  className="flex-1 truncate rounded-xl border border-line bg-paper/60 px-3 py-2 text-xs text-muted"
                 />
                 <button
                   onClick={handleCopyResult}
-                  className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-accent px-4 py-2 text-xs font-medium text-white hover:bg-accent/90"
+                  className="btn-primary inline-flex shrink-0 items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-semibold"
                 >
                   {copiedResult ? (
                     <>
@@ -441,7 +446,7 @@ export function TryView({
 
             <button
               onClick={handleRestart}
-              className="inline-flex items-center gap-1.5 text-xs font-medium text-subtle hover:text-ink pt-1"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-subtle hover:text-ink pt-1 transition"
             >
               <RotateCcw className="h-3.5 w-3.5" />
               Try again
