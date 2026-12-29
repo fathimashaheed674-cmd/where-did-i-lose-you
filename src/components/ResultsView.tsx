@@ -103,14 +103,14 @@ export function ResultsView({
 
   if (summary.runCount === 0) {
     return (
-      <div className="glass-card mx-auto max-w-xl rounded-3xl p-10 text-center space-y-4 animate-fade-in-up">
-        <h2 className="font-serif text-3xl text-ink">No results yet</h2>
+      <div className="editorial-card mx-auto max-w-xl rounded-2xl p-10 text-center space-y-4 animate-fade-in-up">
+        <h2 className="font-serif text-3xl font-bold text-ink">No results yet</h2>
         <p className="text-sm text-muted">
           Try stepping through <strong>{activeVersion.label}</strong> yourself — or send the link from the Steps tab to a friend.
         </p>
         <button
           onClick={onTryIt}
-          className="btn-primary inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-semibold"
+          className="btn-terracotta inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-semibold"
         >
           <Play className="h-4 w-4 fill-current" />
           Try it now
@@ -137,12 +137,12 @@ export function ResultsView({
       : `Nobody tapped “I’m confused,” but ${worst.silentStallCount} of ${worst.attempts} people paused much longer than usual here (~${formatDuration(worst.avgMs)}).`
     : `All ${summary.runCount} people finished cleanly with no big snags.`;
 
-  // Rich expressive hero banner gradient matching the result state
-  const heroGradient = isLostProblem
-    ? 'bg-gradient-to-br from-[#be123c] via-[#e11d48] to-[#f97316] shadow-[0_20px_48px_-20px_rgba(225,29,72,0.55)]'
+  // Warm editorial banner colors (matching linen + terracotta + sage aesthetic)
+  const heroTone = isLostProblem
+    ? 'bg-accent text-white'
     : hasBigProblem
-      ? 'bg-gradient-to-br from-[#b45309] via-[#d97706] to-[#f59e0b] shadow-[0_20px_48px_-20px_rgba(217,119,6,0.5)]'
-      : 'bg-gradient-to-br from-[#047857] via-[#059669] to-[#0d9488] shadow-[0_20px_48px_-20px_rgba(5,150,105,0.55)]';
+      ? 'bg-[#92400e] text-white'
+      : 'bg-clear text-white';
 
   const HeroIcon = isLostProblem
     ? AlertCircle
@@ -155,7 +155,7 @@ export function ResultsView({
       {/* Version toggle */}
       {guide.versions.length >= 2 && (
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="glass-card inline-flex rounded-full p-1">
+          <div className="editorial-card inline-flex rounded-full p-1">
             {guide.versions.map((ver) => {
               const count = guide.runs.filter((r) => r.versionId === ver.id).length;
               return (
@@ -164,7 +164,7 @@ export function ResultsView({
                   onClick={() => onSelectVersion(ver.id)}
                   className={`rounded-full px-4 py-1.5 text-xs font-semibold transition ${
                     ver.id === activeVersion.id
-                      ? 'bg-gradient-to-r from-[#4f46e5] to-[#7c3aed] text-white shadow-sm'
+                      ? 'bg-ink text-paper'
                       : 'text-muted hover:text-ink'
                   }`}
                 >
@@ -174,22 +174,22 @@ export function ResultsView({
             })}
           </div>
           {activeVersion.note && (
-            <span className="hidden sm:inline text-xs font-medium text-muted truncate">
+            <span className="hidden sm:inline text-xs text-subtle truncate">
               {activeVersion.note}
             </span>
           )}
         </div>
       )}
 
-      {/* Bold Gradient Takeaway Hero Card */}
-      <div className={`rounded-[28px] p-6 sm:p-8 text-white ${heroGradient}`}>
+      {/* Editorial Takeaway Card */}
+      <div className={`rounded-3xl p-6 sm:p-8 shadow-sm ${heroTone}`}>
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-5">
           <div className="space-y-2">
-            <div className="inline-flex items-center gap-1.5 rounded-full bg-white/20 backdrop-blur-sm px-3 py-1 text-xs font-semibold text-white">
+            <div className="inline-flex items-center gap-1.5 rounded-full bg-white/18 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.08em] text-white">
               <HeroIcon className="h-3.5 w-3.5" />
               Version {activeVersion.label} summary
             </div>
-            <h2 className="font-serif text-3xl sm:text-4xl tracking-tight leading-tight">
+            <h2 className="font-serif text-3xl sm:text-4xl font-bold tracking-[-0.02em] leading-tight">
               {headline}
             </h2>
             <p className="text-sm leading-relaxed text-white/90 max-w-md">
@@ -200,29 +200,28 @@ export function ResultsView({
           {hasBigProblem && worst && (
             <button
               onClick={() => onEditStep(worst.step.id, activeVersion.id)}
-              className="inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-white px-5 py-3 text-sm font-bold text-[#1b1830] shadow-lg transition hover:scale-[1.03] active:scale-[0.98]"
+              className="inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-paper px-5 py-3 text-sm font-semibold text-ink shadow-sm transition hover:bg-white"
             >
-              <Wrench className="h-4 w-4 text-lost" />
+              <Wrench className="h-4 w-4 text-accent" />
               Fix Step {worst.index + 1}
             </button>
           )}
         </div>
 
-        {/* Crisp Frosted Stat Tiles */}
         <div className="mt-6 grid grid-cols-3 gap-3">
-          <div className="rounded-2xl bg-white/18 backdrop-blur-sm border border-white/25 px-4 py-3">
+          <div className="rounded-2xl bg-white/15 border border-white/20 px-4 py-3">
             <div className="text-[11px] font-medium text-white/80">Finished</div>
             <div className="mt-0.5 text-lg sm:text-xl font-bold tabular-nums">
               {summary.completedCount} of {summary.runCount}
             </div>
           </div>
-          <div className="rounded-2xl bg-white/18 backdrop-blur-sm border border-white/25 px-4 py-3">
+          <div className="rounded-2xl bg-white/15 border border-white/20 px-4 py-3">
             <div className="text-[11px] font-medium text-white/80">Avg. time</div>
             <div className="mt-0.5 text-lg sm:text-xl font-bold tabular-nums">
               {formatDuration(summary.avgTotalMs)}
             </div>
           </div>
-          <div className="rounded-2xl bg-white/18 backdrop-blur-sm border border-white/25 px-4 py-3">
+          <div className="rounded-2xl bg-white/15 border border-white/20 px-4 py-3">
             <div className="text-[11px] font-medium text-white/80">Hit confusion</div>
             <div className="mt-0.5 text-lg sm:text-xl font-bold tabular-nums">
               {formatPct(summary.runsWithConfusionRate)}
@@ -233,17 +232,17 @@ export function ResultsView({
 
       {/* Top confusion reasons mini-strip */}
       {topReasons.length > 0 && (
-        <div className="glass-card-soft rounded-2xl px-5 py-3.5 flex flex-wrap items-center gap-2">
-          <span className="text-xs font-bold text-muted mr-1">
-            Why people got stuck:
+        <div className="editorial-card rounded-2xl px-5 py-3.5 flex flex-wrap items-center gap-2">
+          <span className="text-[11px] font-bold uppercase tracking-[0.1em] text-subtle mr-1">
+            Why people got stuck
           </span>
           {topReasons.map(([key, count]) => (
             <span
               key={key}
-              className="inline-flex items-center gap-1.5 rounded-full bg-white border border-line px-3 py-1 text-xs font-semibold text-ink shadow-2xs"
+              className="inline-flex items-center gap-1.5 rounded-full bg-paper border border-line px-3 py-1 text-xs font-medium text-ink"
             >
               <span>{CONFUSION_REASONS[key].label}</span>
-              <span className="rounded-full bg-lost-bg px-1.5 py-0.2 text-[11px] font-bold text-lost tabular-nums">
+              <span className="rounded-full bg-accent-bg px-1.5 text-[11px] font-bold text-accent tabular-nums">
                 {count}
               </span>
             </span>
@@ -253,7 +252,7 @@ export function ResultsView({
 
       {/* Step-by-Step Breakdown */}
       <div className="space-y-3">
-        <h3 className="text-sm font-bold text-muted px-1">
+        <h3 className="text-[11px] font-bold uppercase tracking-[0.12em] text-subtle px-1">
           Every step, in order
         </h3>
 
@@ -268,26 +267,26 @@ export function ResultsView({
                   ? `${m.silentStallCount} paused longer than usual`
                   : 'Smooth';
 
-          const barGradient =
+          const barColor =
             problemCount > 0
-              ? 'bg-gradient-to-r from-[#e11d48] to-[#fb7185]'
+              ? 'bg-accent'
               : m.silentStallCount > 0
-                ? 'bg-gradient-to-r from-[#d97706] to-[#fbbf24]'
-                : 'bg-gradient-to-r from-[#059669] to-[#34d399]';
+                ? 'bg-stall'
+                : 'bg-clear';
 
           const badgeColor =
             problemCount > 0
-              ? 'text-lost bg-lost-bg border-lost-border'
+              ? 'text-accent bg-accent-bg border-accent-border'
               : m.silentStallCount > 0
                 ? 'text-stall bg-stall-bg border-stall-border'
                 : 'text-clear bg-clear-bg border-clear-border';
 
           const numBadge =
             problemCount > 0
-              ? 'bg-gradient-to-br from-[#e11d48] to-[#f43f5e] text-white'
+              ? 'bg-accent text-white'
               : m.silentStallCount > 0
-                ? 'bg-gradient-to-br from-[#d97706] to-[#f59e0b] text-white'
-                : 'bg-gradient-to-br from-[#059669] to-[#0d9488] text-white';
+                ? 'bg-stall text-white'
+                : 'bg-clear text-white';
 
           const strugglePct =
             m.attempts > 0
@@ -299,30 +298,29 @@ export function ResultsView({
           return (
             <div
               key={m.step.id}
-              className="glass-card rounded-3xl p-5 space-y-3.5 transition hover:shadow-[0_16px_38px_-18px_rgba(30,27,75,0.18)]"
+              className="editorial-card editorial-card-hover rounded-2xl p-5 space-y-3.5"
             >
               <div className="flex items-start justify-between gap-3">
                 <div className="flex items-start gap-3.5 min-w-0">
                   <span
-                    className={`mt-0.5 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-xl text-xs font-bold shadow-xs ${numBadge}`}
+                    className={`mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold ${numBadge}`}
                   >
                     {m.index + 1}
                   </span>
-                  <p className="text-[15px] font-semibold leading-relaxed text-ink">
+                  <p className="text-[15px] font-medium leading-relaxed text-ink">
                     {m.step.text}
                   </p>
                 </div>
 
                 <button
                   onClick={() => onEditStep(m.step.id, activeVersion.id)}
-                  className="shrink-0 rounded-full bg-paper px-3 py-1 text-xs font-semibold text-muted hover:bg-accent-bg hover:text-accent transition"
+                  className="shrink-0 rounded-lg border border-line bg-paper px-3 py-1 text-xs font-medium text-muted hover:bg-paper-deep hover:text-ink transition"
                 >
                   Edit
                 </button>
               </div>
 
-              {/* Status + Vibrant Bar */}
-              <div className="pl-10 space-y-2">
+              <div className="pl-9 space-y-2">
                 <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                   <span
                     className={`rounded-full border px-2.5 py-0.5 font-semibold ${badgeColor}`}
@@ -334,9 +332,9 @@ export function ResultsView({
                   </span>
                 </div>
 
-                <div className="h-2.5 w-full overflow-hidden rounded-full bg-paper">
+                <div className="h-2 w-full overflow-hidden rounded-full bg-paper-deep">
                   <div
-                    className={`h-full rounded-full transition-all duration-500 ${barGradient}`}
+                    className={`h-full rounded-full transition-all duration-500 ${barColor}`}
                     style={{
                       width: `${
                         problemCount > 0 || m.silentStallCount > 0
@@ -344,21 +342,20 @@ export function ResultsView({
                           : 100
                       }%`,
                       opacity:
-                        problemCount > 0 || m.silentStallCount > 0 ? 1 : 0.45,
+                        problemCount > 0 || m.silentStallCount > 0 ? 1 : 0.4,
                     }}
                   />
                 </div>
               </div>
 
-              {/* Quote Bubbles */}
               {m.notes.length > 0 && (
-                <div className="pl-10 pt-1 space-y-2">
+                <div className="pl-9 pt-1 space-y-2">
                   {m.notes.map((n, i) => (
                     <div
                       key={i}
-                      className="rounded-2xl border border-line/80 bg-white/90 px-4 py-2.5 text-xs text-ink/90 shadow-2xs"
+                      className="rounded-xl border border-line bg-paper px-3.5 py-2.5 text-xs text-ink/90"
                     >
-                      <span className="font-bold text-ink">
+                      <span className="font-semibold text-ink">
                         {n.readerLabel}:
                       </span>{' '}
                       “{n.note}”
@@ -375,18 +372,18 @@ export function ResultsView({
       <div className="pt-2">
         <button
           onClick={() => setShowMore((v) => !v)}
-          className="inline-flex items-center gap-1.5 rounded-full bg-white/60 px-3.5 py-1.5 text-xs font-semibold text-muted hover:bg-white hover:text-ink transition"
+          className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium text-subtle hover:bg-paper-deep hover:text-ink transition"
         >
           <ChevronDown
             className={`h-4 w-4 transition-transform ${showMore ? 'rotate-180' : ''}`}
           />
-          More options (add a friend’s result or remove a run)
+          More options (add a friend’s result, print, or remove runs)
         </button>
 
         {showMore && (
-          <div className="glass-card mt-3 rounded-3xl p-5 space-y-5 animate-fade-in-up">
+          <div className="editorial-card mt-3 rounded-2xl p-5 space-y-5 animate-fade-in-up">
             <div className="space-y-2">
-              <div className="flex items-center gap-1.5 text-sm font-bold text-ink">
+              <div className="flex items-center gap-1.5 text-sm font-semibold text-ink">
                 <Upload className="h-4 w-4 text-accent" />
                 Add a friend’s result link
               </div>
@@ -395,11 +392,11 @@ export function ResultsView({
                   value={importText}
                   onChange={(e) => setImportText(e.target.value)}
                   placeholder="Paste the link your friend sent back..."
-                  className="flex-1 rounded-xl border border-line bg-white px-3.5 py-2 text-xs text-ink placeholder:text-subtle focus:border-accent focus:outline-none"
+                  className="flex-1 rounded-xl border border-line bg-paper px-3.5 py-2 text-xs text-ink placeholder:text-subtle focus:border-accent focus:bg-white focus:outline-none"
                 />
                 <button
                   onClick={handleImport}
-                  className="btn-primary rounded-xl px-4 py-2 text-xs font-semibold"
+                  className="btn-ink rounded-xl px-4 py-2 text-xs font-semibold"
                 >
                   Add
                 </button>

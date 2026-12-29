@@ -1,38 +1,40 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
-  --font-serif: "Instrument Serif", Georgia, Cambria, serif;
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-serif: "Source Serif 4", Georgia, Cambria, "Times New Roman", serif;
 
-  --color-paper: #f2f1fb;
+  --color-paper: #faf7f2;
+  --color-paper-deep: #f3eee6;
   --color-surface: #ffffff;
-  --color-ink: #1b1830;
-  --color-muted: #55526b;
-  --color-subtle: #7f7b96;
-  --color-line: #e2e0f0;
-  --color-line-strong: #cbc7e2;
+  --color-ink: #1c1917;
+  --color-muted: #57534e;
+  --color-subtle: #8a847c;
+  --color-line: #e9e3da;
+  --color-line-strong: #d6cec2;
 
-  --color-clear: #059669;
-  --color-clear-bg: #ecfdf5;
-  --color-clear-border: #a7f3d0;
+  --color-accent: #c2410c;
+  --color-accent-hover: #9a3412;
+  --color-accent-bg: #fff4ee;
+  --color-accent-border: #f4d0bf;
 
-  --color-stall: #d97706;
-  --color-stall-bg: #fffbeb;
-  --color-stall-border: #fde68a;
+  --color-clear: #2f6f4e;
+  --color-clear-bg: #f1f7f4;
+  --color-clear-border: #cbe0d4;
 
-  --color-lost: #e11d48;
-  --color-lost-bg: #fff1f2;
-  --color-lost-border: #fecdd3;
+  --color-stall: #b45309;
+  --color-stall-bg: #fef7ec;
+  --color-stall-border: #f5deb8;
 
-  --color-accent: #4f46e5;
-  --color-accent-2: #7c3aed;
-  --color-accent-bg: #eef2ff;
-  --color-accent-border: #c7d2fe;
+  --color-lost: #b91c1c;
+  --color-lost-bg: #fef2f2;
+  --color-lost-border: #f5c7c7;
 }
 
 @layer base {
   html {
     font-family: var(--font-sans);
+    background-color: var(--color-paper);
     color: var(--color-ink);
   }
 
@@ -45,94 +47,63 @@
   }
 }
 
-/* Rich soft-aurora studio canvas instead of flat white */
 .app-canvas {
   min-height: 100vh;
-  background-color: #efeffa;
-  background-image:
-    radial-gradient(at 8% 6%, rgba(129, 140, 248, 0.30) 0px, transparent 48%),
-    radial-gradient(at 92% 4%, rgba(251, 146, 173, 0.24) 0px, transparent 44%),
-    radial-gradient(at 82% 88%, rgba(52, 211, 153, 0.20) 0px, transparent 46%),
-    radial-gradient(at 14% 92%, rgba(253, 186, 116, 0.22) 0px, transparent 46%),
-    linear-gradient(160deg, #eeeffc 0%, #f4f1fb 50%, #f9f3f4 100%);
-  background-attachment: fixed;
+  background-color: #faf7f2;
 }
 
-/* Elevated frosted card surface */
-.glass-card {
-  background: rgba(255, 255, 255, 0.88);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  border: 1px solid rgba(255, 255, 255, 0.9);
-  box-shadow:
-    0 12px 36px -16px rgba(30, 27, 75, 0.14),
-    0 1px 2px rgba(30, 27, 75, 0.05);
+.editorial-card {
+  background: #ffffff;
+  border: 1px solid #e9e3da;
+  box-shadow: 0 1px 3px rgba(28, 25, 23, 0.04);
 }
 
-.glass-card-soft {
-  background: rgba(255, 255, 255, 0.72);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  border: 1px solid rgba(255, 255, 255, 0.85);
-  box-shadow: 0 8px 24px -14px rgba(30, 27, 75, 0.10);
+.editorial-card-hover {
+  transition: border-color 160ms ease, box-shadow 160ms ease, transform 160ms ease;
 }
 
-.btn-primary {
-  background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+.editorial-card-hover:hover {
+  border-color: #d6cec2;
+  box-shadow: 0 6px 20px -10px rgba(28, 25, 23, 0.10);
+}
+
+.btn-terracotta {
+  background-color: #c2410c;
   color: #ffffff;
-  box-shadow:
-    0 10px 22px -10px rgba(79, 70, 229, 0.65),
-    inset 0 1px 0 rgba(255, 255, 255, 0.25);
-  transition: transform 140ms ease, box-shadow 140ms ease, filter 140ms ease;
+  box-shadow: 0 2px 6px rgba(194, 65, 12, 0.22);
+  transition: background-color 140ms ease, transform 140ms ease, box-shadow 140ms ease;
 }
 
-.btn-primary:hover:not(:disabled) {
-  filter: brightness(1.06);
-  box-shadow:
-    0 14px 26px -10px rgba(79, 70, 229, 0.72),
-    inset 0 1px 0 rgba(255, 255, 255, 0.3);
-  transform: translateY(-1px);
+.btn-terracotta:hover:not(:disabled) {
+  background-color: #9a3412;
+  box-shadow: 0 4px 12px rgba(194, 65, 12, 0.26);
 }
 
-.btn-primary:active:not(:disabled) {
-  transform: translateY(0) scale(0.985);
+.btn-terracotta:active:not(:disabled) {
+  transform: scale(0.985);
 }
 
-.btn-primary:disabled {
+.btn-terracotta:disabled {
   opacity: 0.45;
   box-shadow: none;
 }
 
-.btn-success {
-  background: linear-gradient(135deg, #059669 0%, #0d9488 100%);
-  color: #ffffff;
-  box-shadow:
-    0 10px 24px -10px rgba(5, 150, 105, 0.6),
-    inset 0 1px 0 rgba(255, 255, 255, 0.25);
-  transition: transform 140ms ease, filter 140ms ease;
+.btn-ink {
+  background-color: #1c1917;
+  color: #faf7f2;
+  transition: background-color 140ms ease, transform 140ms ease;
 }
 
-.btn-success:hover {
-  filter: brightness(1.05);
-  transform: translateY(-1px);
+.btn-ink:hover:not(:disabled) {
+  background-color: #292524;
 }
 
-.btn-danger {
-  background: linear-gradient(135deg, #e11d48 0%, #f43f5e 100%);
-  color: #ffffff;
-  box-shadow: 0 10px 22px -10px rgba(225, 29, 72, 0.55);
-  transition: transform 140ms ease, filter 140ms ease;
+.btn-ink:active:not(:disabled) {
+  transform: scale(0.985);
 }
 
-.btn-danger:hover {
-  filter: brightness(1.05);
-}
-
-.text-gradient {
-  background: linear-gradient(125deg, #4338ca 0%, #7c3aed 55%, #e11d48 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+.btn-ink:disabled {
+  opacity: 0.4;
 }
 
 .tabular-nums {
@@ -142,7 +113,7 @@
 @keyframes fadeInUp {
   from {
     opacity: 0;
-    transform: translateY(8px);
+    transform: translateY(6px);
   }
   to {
     opacity: 1;
@@ -151,7 +122,7 @@
 }
 
 .animate-fade-in-up {
-  animation: fadeInUp 240ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: fadeInUp 220ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 ::-webkit-scrollbar {
@@ -162,14 +133,13 @@
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(127, 123, 150, 0.35);
+  background: #d6cec2;
   border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(127, 123, 150, 0.55);
+  background: #bdb3a5;
 }
 
-/* Clean print / Save as PDF report formatting */
 @media print {
   .app-canvas {
     background: #ffffff !important;
@@ -180,10 +150,8 @@
   .no-print {
     display: none !important;
   }
-  .glass-card,
-  .glass-card-soft {
+  .editorial-card {
     box-shadow: none !important;
-    border: 1px solid #d4d0c7 !important;
-    background: #ffffff !important;
+    border: 1px solid #d6cec2 !important;
   }
 }

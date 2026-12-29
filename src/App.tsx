@@ -127,16 +127,6 @@ export default function App() {
     );
   }, [activeGuide, activeVersionId]);
 
-  const handleOpenGuide = (guideId: string) => {
-    const target = guides.find((g) => g.id === guideId);
-    if (!target) return;
-    setOpenGuideId(guideId);
-    setActiveVersionId(target.versions[0]?.id ?? '');
-    // Open straight to Results if people have tried it, otherwise Steps
-    setTab(target.runs.length > 0 ? 'results' : 'steps');
-    setFocusStepId(null);
-  };
-
   const handleUpdateTitle = (title: string) => {
     if (!activeGuide) return;
     setGuides((prev) =>
@@ -304,8 +294,8 @@ export default function App() {
           onNotify={notify}
         />
         {toast && (
-          <div className="fixed bottom-6 left-1/2 z-50 -translate-x-1/2 inline-flex items-center gap-2 rounded-full bg-[#1b1830] px-4 py-2.5 text-xs font-medium text-white shadow-xl animate-fade-in-up">
-            <Check className="h-3.5 w-3.5 text-emerald-400" />
+          <div className="fixed bottom-6 left-1/2 z-50 -translate-x-1/2 inline-flex items-center gap-2 rounded-full bg-ink px-4 py-2.5 text-xs font-medium text-paper shadow-lg animate-fade-in-up">
+            <Check className="h-3.5 w-3.5 text-[#86efac]" />
             {toast}
           </div>
         )}
@@ -320,63 +310,62 @@ export default function App() {
     { id: 'compare', label: '4. Before & After' },
   ];
 
+  const isHome = !activeGuide || !activeVersion;
+
   return (
     <div className="min-h-screen text-ink">
-      {/* Frosted, modern single-line header */}
-      <header className="sticky top-0 z-30 border-b border-white/70 bg-white/65 backdrop-blur-xl">
-        <div className="mx-auto flex max-w-4xl items-center justify-between gap-3 px-5 py-3.5">
-          <div className="flex items-center gap-3 min-w-0">
-            {activeGuide ? (
-              <button
-                onClick={() => setOpenGuideId(null)}
-                className="inline-flex items-center gap-1.5 rounded-full bg-white/80 border border-line px-3.5 py-1.5 text-sm font-medium text-muted shadow-2xs transition hover:bg-white hover:text-ink"
-              >
-                <ArrowLeft className="h-4 w-4" />
-                <span className="hidden sm:inline">All guides</span>
-              </button>
-            ) : (
-              <div className="flex items-center gap-2.5">
-                <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-[#4f46e5] via-[#7c3aed] to-[#e11d48] text-xs font-extrabold text-white shadow-[0_6px_16px_-6px_rgba(79,70,229,0.7)]">
-                  ?!
-                </span>
-                <span className="font-serif text-xl tracking-tight text-ink">
-                  Where Did I Lose You?
-                </span>
-              </div>
-            )}
+      {/* Keep Home pure & editorial just like the reference; show compact bar inside a test */}
+      {!isHome && (
+        <header className="sticky top-0 z-30 border-b border-line bg-paper/95 backdrop-blur-md">
+          <div className="mx-auto flex max-w-4xl items-center justify-between gap-3 px-5 py-3">
+            <button
+              onClick={() => setOpenGuideId(null)}
+              className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1.5 text-sm font-medium text-muted transition hover:bg-paper-deep hover:text-ink"
+            >
+              <ArrowLeft className="h-4 w-4" />
+              <span>All tests</span>
+            </button>
+
+            <button
+              onClick={() => setShowNewModal(true)}
+              className="btn-terracotta inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold"
+            >
+              <Plus className="h-3.5 w-3.5" />
+              New instruction test
+            </button>
           </div>
+        </header>
+      )}
 
-          <button
-            onClick={() => setShowNewModal(true)}
-            className="btn-primary inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold"
-          >
-            <Plus className="h-3.5 w-3.5" />
-            New guide
-          </button>
-        </div>
-      </header>
-
-      {/* Either Home screen or Open Guide screen */}
-      {!activeGuide || !activeVersion ? (
+      {/* Either Home screen or Open Test screen */}
+      {isHome ? (
         <HomeView
           guides={guides}
-          onOpenGuide={handleOpenGuide}
+          onOpenGuide={(id, initialTab) => {
+            const target = guides.find((g) => g.id === id);
+            if (!target) return;
+            setOpenGuideId(id);
+            setActiveVersionId(target.versions[0]?.id ?? '');
+            setTab(initialTab ?? (target.runs.length > 0 ? 'results' : 'steps'));
+            setFocusStepId(null);
+          }}
           onDeleteGuide={handleDeleteGuide}
           onCreateNew={() => setShowNewModal(true)}
           onResetExamples={handleReset}
+          onNotify={notify}
         />
       ) : (
-        <main className="mx-auto max-w-4xl px-5 py-8 pb-20 space-y-8">
-          {/* Guide Title + Sleek Floating 4-Step Stepper */}
+        <main className="mx-auto max-w-4xl px-5 py-9 pb-20 space-y-8">
+          {/* Test Title + Warm Editorial Stepper */}
           <div className="space-y-5">
-            <h1 className="font-serif text-3xl sm:text-5xl tracking-tight text-ink text-center leading-tight">
+            <h1 className="font-serif text-3xl sm:text-[42px] font-bold tracking-[-0.025em] text-ink text-center leading-[1.08]">
               {activeGuide.title}
             </h1>
 
             <div className="flex justify-center">
               <nav
                 aria-label="Guide steps"
-                className="glass-card inline-flex items-center gap-1 rounded-full p-1.5 overflow-x-auto max-w-full"
+                className="editorial-card inline-flex items-center gap-1 rounded-full p-1 overflow-x-auto max-w-full"
               >
                 {tabs.map((t) => {
                   const active = tab === t.id;
@@ -384,10 +373,10 @@ export default function App() {
                     <button
                       key={t.id}
                       onClick={() => setTab(t.id)}
-                      className={`shrink-0 rounded-full px-4 py-2 text-xs sm:text-sm font-semibold transition ${
+                      className={`shrink-0 rounded-full px-4 py-2 text-xs sm:text-sm font-medium transition ${
                         active
-                          ? 'bg-gradient-to-r from-[#4f46e5] to-[#7c3aed] text-white shadow-[0_6px_16px_-6px_rgba(79,70,229,0.65)]'
-                          : 'text-muted hover:bg-accent-bg/70 hover:text-ink'
+                          ? 'bg-accent text-white font-semibold shadow-xs'
+                          : 'text-muted hover:bg-paper hover:text-ink'
                       }`}
                     >
                       {t.label}
@@ -475,8 +464,8 @@ export default function App() {
       )}
 
       {toast && (
-        <div className="fixed bottom-6 left-1/2 z-50 -translate-x-1/2 inline-flex items-center gap-2 rounded-full bg-[#1b1830] px-4 py-2.5 text-xs font-medium text-white shadow-xl animate-fade-in-up">
-          <Check className="h-3.5 w-3.5 text-emerald-400" />
+        <div className="fixed bottom-6 left-1/2 z-50 -translate-x-1/2 inline-flex items-center gap-2 rounded-full bg-ink px-4 py-2.5 text-xs font-medium text-paper shadow-lg animate-fade-in-up">
+          <Check className="h-3.5 w-3.5 text-[#86efac]" />
           {toast}
         </div>
       )}

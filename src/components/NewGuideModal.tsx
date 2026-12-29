@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Sparkles, X } from 'lucide-react';
+import { X } from 'lucide-react';
 import type { Guide, GuideStep } from '../types';
 import { parseRawInstructions } from '../lib/codec';
 
@@ -25,7 +25,7 @@ const TEMPLATES = [
     label: 'Form checklist',
     category: 'Onboarding',
     title: 'Register for the club event',
-    raw: `1. Open the signup URL and sign in with your student account.\n2. Fill out the form, attach your ID, and then wait for approval.\n3. Check your email soon for the confirmation.`,
+    raw: `1. Open the signup link and sign in with your student account.\n2. Fill out the form, attach your ID, and then wait for approval.\n3. Check your email soon for the confirmation.`,
   },
 ];
 
@@ -72,28 +72,24 @@ export function NewGuideModal({ onClose, onCreate }: NewGuideModalProps) {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#1b1830]/45 p-4 backdrop-blur-sm">
-      <div className="w-full max-w-md overflow-hidden rounded-3xl glass-card animate-fade-in-up">
-        <div className="flex items-center justify-between bg-gradient-to-r from-[#4f46e5]/10 via-[#7c3aed]/10 to-[#e11d48]/10 px-6 pt-5 pb-4 border-b border-line/60">
-          <div className="flex items-center gap-2.5">
-            <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-[#4f46e5] to-[#7c3aed] text-white shadow-sm">
-              <Sparkles className="h-4 w-4" />
-            </span>
-            <h2 className="font-serif text-2xl text-ink">Create a new guide</h2>
-          </div>
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/35 p-4 backdrop-blur-[2px]">
+      <div className="editorial-card w-full max-w-md overflow-hidden rounded-3xl animate-fade-in-up">
+        <div className="flex items-center justify-between border-b border-line px-6 pt-5 pb-4">
+          <h2 className="font-serif text-2xl font-bold text-ink">
+            New instruction test
+          </h2>
           <button
             onClick={onClose}
-            className="rounded-full p-1.5 text-subtle hover:bg-white/80 hover:text-ink transition"
+            className="rounded-full p-1.5 text-subtle hover:bg-paper hover:text-ink transition"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
 
         <form onSubmit={handleSubmit} className="px-6 py-5 space-y-4">
-          {/* One-tap starter templates */}
           <div className="space-y-1.5">
-            <span className="block text-xs font-semibold text-muted">
-              Start from a quick example
+            <span className="block text-[11px] font-bold uppercase tracking-[0.1em] text-subtle">
+              Quick starter
             </span>
             <div className="flex flex-wrap gap-1.5">
               {TEMPLATES.map((t) => (
@@ -106,7 +102,7 @@ export function NewGuideModal({ onClose, onCreate }: NewGuideModalProps) {
                     setRawText(t.raw);
                     setError('');
                   }}
-                  className="rounded-full border border-accent-border bg-accent-bg/70 px-3 py-1 text-xs font-semibold text-accent hover:bg-accent hover:text-white transition"
+                  className="rounded-full border border-accent-border bg-accent-bg px-3 py-1 text-xs font-medium text-accent hover:bg-accent hover:text-white transition"
                 >
                   {t.label}
                 </button>
@@ -115,7 +111,7 @@ export function NewGuideModal({ onClose, onCreate }: NewGuideModalProps) {
           </div>
 
           <div>
-            <label className="block text-sm font-semibold text-ink mb-1.5">
+            <label className="block text-sm font-medium text-ink mb-1.5">
               What are these instructions for?
             </label>
             <input
@@ -126,12 +122,12 @@ export function NewGuideModal({ onClose, onCreate }: NewGuideModalProps) {
                 setError('');
               }}
               placeholder="e.g. How to find my house"
-              className="w-full rounded-xl border border-line bg-white px-4 py-2.5 text-sm text-ink placeholder:text-subtle shadow-2xs focus:border-accent focus:ring-2 focus:ring-accent/15 focus:outline-none"
+              className="w-full rounded-xl border border-line bg-paper px-4 py-2.5 text-sm text-ink placeholder:text-subtle focus:border-accent focus:bg-white focus:outline-none"
             />
           </div>
 
           <div>
-            <label className="block text-sm font-semibold text-ink mb-1.5">
+            <label className="block text-sm font-medium text-ink mb-1.5">
               Paste your steps{' '}
               <span className="font-normal text-subtle">(optional)</span>
             </label>
@@ -140,7 +136,7 @@ export function NewGuideModal({ onClose, onCreate }: NewGuideModalProps) {
               onChange={(e) => setRawText(e.target.value)}
               rows={5}
               placeholder={`1. Come to the front gate\n2. Turn left past the park\n3. Ring bell #4`}
-              className="w-full rounded-xl border border-line bg-white p-3.5 text-sm text-ink placeholder:text-subtle shadow-2xs focus:border-accent focus:ring-2 focus:ring-accent/15 focus:outline-none"
+              className="w-full rounded-xl border border-line bg-paper p-3.5 text-sm text-ink placeholder:text-subtle focus:border-accent focus:bg-white focus:outline-none"
             />
           </div>
 
@@ -150,15 +146,15 @@ export function NewGuideModal({ onClose, onCreate }: NewGuideModalProps) {
             <button
               type="button"
               onClick={onClose}
-              className="rounded-full px-4 py-2 text-sm font-medium text-muted hover:bg-paper hover:text-ink transition"
+              className="rounded-full px-4 py-2 text-sm font-medium text-muted hover:text-ink transition"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="btn-primary rounded-full px-6 py-2.5 text-sm font-semibold"
+              className="btn-terracotta rounded-full px-6 py-2.5 text-sm font-semibold"
             >
-              Create guide
+              Create test
             </button>
           </div>
         </form>
